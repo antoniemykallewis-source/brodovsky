@@ -1,3 +1,4 @@
+import { Postmark } from './Postmark'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import { detailLink, listings } from './content'
@@ -74,11 +75,11 @@ export function PropertyTour(saves: Saves) {
             .map((l) => (
               <img key={l.id} width="72" height="54" src={l.thumbnail} alt="" />
             ))}
+          <Postmark />
         </span>
-        <span>
+        <span className="tour-text">
           Preview {listings.length} {listings.length === 1 ? 'property' : 'properties'}
         </span>
-        <ArrowRight size={20} aria-hidden="true" />
       </button>
       {open && (
         <dialog

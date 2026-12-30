@@ -1,17 +1,23 @@
 @import '@fontsource-variable/schibsted-grotesk';
-@import '@fontsource-variable/archivo';
+@font-face {
+  font-family: 'Brodovsky Lift';
+  src: url('/type/lift.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
 
 :root {
-  --ink: #152039;
-  --blue: #214bdd;
-  --deep: #13213d;
-  --paper: #f1f4f9;
+  --ink: #12223b;
+  --blue: #2548cf;
+  --deep: #101f3d;
+  --paper: #eef2f7;
   --muted: #536078;
   --edge: #ccd4e2;
   --ease: cubic-bezier(0.2, 0.75, 0.22, 1);
   --masthead: clamp(84px, 6.65vw, 110px);
   --sans: 'Schibsted Grotesk Variable', Arial, sans-serif;
-  --title: 'Archivo Variable', Arial, sans-serif;
+  --title: var(--sans);
+  --display: 'Brodovsky Lift', var(--sans);
   --gutter: 5.4vw;
   --space: clamp(64px, 6.1vw, 122px);
   font: 430 16px/1.55 var(--sans);
@@ -106,8 +112,8 @@ h2,
 h3 {
   font-family: var(--title);
   line-height: 1.06;
-  font-weight: 590;
-  letter-spacing: -0.042em;
+  font-weight: 540;
+  letter-spacing: -0.043em;
 }
 h1 {
   font-size: clamp(44px, 5vw, 82px);
@@ -151,7 +157,7 @@ button.inline,
 .primary,
 .outline {
   min-height: 50px;
-  border-radius: 4px;
+  border-radius: 2px;
   padding: 12px 22px;
   transition:
     background 0.18s,
@@ -210,8 +216,8 @@ button.inline,
   gap: 11px;
   color: var(--ink);
   line-height: 0.93;
-  font: 780 25px/0.98 var(--title);
-  letter-spacing: -0.042em;
+  font: 400 26px/0.98 var(--display);
+  letter-spacing: 0.06em;
   width: max-content;
 }
 .brand svg {
@@ -224,8 +230,8 @@ button.inline,
 }
 .brand small {
   display: block;
-  font: 580 13px/1.08 var(--sans);
-  letter-spacing: 0.016em;
+  font: 470 13px/1.08 var(--sans);
+  letter-spacing: 0.019em;
   text-transform: none;
   margin-top: 4px;
 }
@@ -304,7 +310,6 @@ button.inline,
   height: auto;
   aspect-ratio: 1;
   filter: grayscale(1);
-  border-radius: 8px;
 }
 .about-heading h2 {
   font-size: clamp(34px, 2.9vw, 52px);
@@ -318,8 +323,8 @@ button.inline,
   margin-top: 16px;
 }
 .story blockquote {
-  font: 550 clamp(23px, 2vw, 34px)/1.25 var(--title);
-  letter-spacing: -0.022em;
+  font: 475 clamp(25px, 2.4vw, 42px)/1.25 var(--title);
+  letter-spacing: -0.035em;
 }
 .story p {
   margin: 20px 0 24px;
@@ -327,8 +332,14 @@ button.inline,
   color: var(--muted);
 }
 .reviews {
-  padding-block: var(--space);
-  background: var(--paper);
+  padding-bottom: var(--space);
+}
+.reviews .wrap {
+  border-top: 1px solid var(--edge);
+  padding-top: var(--space);
+  display: grid;
+  grid-template-columns: 1fr 2.2fr;
+  gap: 6%;
 }
 .review-title,
 .footer-top,
@@ -337,33 +348,41 @@ button.inline,
   justify-content: space-between;
   align-items: center;
 }
-.reviews-body {
-  margin-top: 36px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5%;
+.review-title {
+  display: block;
+}
+.review-title h2 {
+  margin-bottom: 18px;
 }
 .reviews-body figure {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(145px, 1fr);
+  gap: 6%;
+  padding: 30px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.reviews-body figure:first-child {
+  padding-top: 0;
+}
+.reviews-body figure:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 .reviews-body blockquote {
-  font-size: clamp(17px, 1.35vw, 25px);
+  font-size: clamp(17px, 1.32vw, 22px);
   line-height: 1.5;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.018em;
 }
 .reviews-body figcaption {
-  font-weight: 650;
-  min-height: 68px;
+  font-weight: 620;
 }
 .reviews-body figcaption span,
 .reviews-body figcaption a {
   display: block;
-  font-size: 14px;
   color: var(--muted);
-  font-weight: 440;
+  font-size: 14px;
+  font-weight: 450;
+  margin-top: 4px;
 }
 footer {
   background: var(--deep);
@@ -374,8 +393,20 @@ footer {
   gap: 24px;
   align-items: flex-start;
 }
-.footer-top .brand {
-  color: white;
+.footer-top .broker-name {
+  display: block;
+  max-width: 20ch;
+  text-wrap: balance;
+  font-size: 23px;
+  font-weight: 530;
+  letter-spacing: -0.03em;
+  line-height: 1.16;
+}
+.to-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
 }
 .footer-top p,
 .legal {
@@ -420,7 +451,7 @@ footer a:hover:not(.brand) {
 .service-top img {
   aspect-ratio: 1.42;
   width: 100%;
-  border-radius: 9px;
+  border-radius: 0;
 }
 .service-top p,
 .service-info p {
@@ -439,9 +470,8 @@ footer a:hover:not(.brand) {
   margin-top: 36px;
 }
 .service-info aside {
-  background: var(--paper);
-  padding: 36px;
-  border-radius: 8px;
+  border-top: 2px solid var(--ink);
+  padding-top: 27px;
 }
 .service-info aside h3:first-child {
   margin-top: 0;
@@ -472,7 +502,7 @@ footer a:hover:not(.brand) {
     font-size: 15px;
   }
   .brand {
-    font-size: 22px;
+    font-size: 23px;
     gap: 8px;
   }
   .brand svg {
@@ -509,7 +539,7 @@ footer a:hover:not(.brand) {
     gap: 5%;
   }
   .service-info aside {
-    padding: 24px;
+    padding: 22px 0;
   }
 }
 @media (max-width: 850px) {
@@ -611,14 +641,14 @@ footer a:hover:not(.brand) {
     align-items: center;
   }
   .about,
-  .reviews-body,
+  .reviews .wrap,
   .service-info,
   .service-top {
     grid-template-columns: 1fr;
     gap: 32px;
   }
   .service-top h1 {
-    font-size: clamp(40px, 7.5vw, 58px);
+    font-size: clamp(34px, 7.5vw, 58px);
   }
   .service-top img {
     aspect-ratio: 1.75;
@@ -631,13 +661,12 @@ footer a:hover:not(.brand) {
   }
 }
 @media (max-width: 760px) {
-  .review-title {
-    align-items: start;
-    flex-direction: column;
-    gap: 14px;
+  .review-title h2 {
+    margin-bottom: 10px;
   }
-  .reviews-body {
-    margin-top: 26px;
+  .reviews-body figure {
+    grid-template-columns: 1fr;
+    padding: 24px 0;
   }
   .legal {
     flex-wrap: wrap;
@@ -652,7 +681,7 @@ footer a:hover:not(.brand) {
 }
 @media (max-width: 580px) {
   .brand {
-    font-size: 19px;
+    font-size: 21px;
   }
   .brand svg {
     width: 34px;
@@ -718,7 +747,7 @@ footer a:hover:not(.brand) {
     width: 23px;
   }
   .brand {
-    font-size: 17px;
+    font-size: 19px;
   }
   .top-inner .brand small {
     display: none;
@@ -813,7 +842,7 @@ footer .outline:hover {
 .hero-photo:after {
   content: '';
   background:
-    linear-gradient(90deg, rgb(7 17 38 / 76%), rgb(9 20 44 / 58%) 36%, rgb(9 20 44 / 6%) 69%),
+    linear-gradient(90deg, rgb(7 17 38 / 76%), rgb(9 20 44 / 63%) 36%, rgb(9 20 44 / 6%) 69%),
     linear-gradient(
       180deg,
       rgb(10 21 43 / 62%),
@@ -834,9 +863,11 @@ footer .outline:hover {
   position: relative;
 }
 .hero h1 {
-  font: 545 clamp(52px, 5.75vw, 108px)/1.02 var(--title);
-  letter-spacing: -0.043em;
+  font: 400 clamp(48px, 5.15vw, 97px)/1.055 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0em;
   word-spacing: 0.015em;
+  margin-left: -0.041em;
 }
 .hero-actions {
   display: flex;
@@ -847,14 +878,14 @@ footer .outline:hover {
 .hero-actions a {
   font-size: clamp(16px, 1.18vw, 21px);
   letter-spacing: -0.018em;
-  font-weight: 590;
+  font-weight: 555;
   min-height: 56px;
   display: flex;
   align-items: center;
   gap: 22px;
 }
 .hero-actions .primary {
-  padding-inline: 24px;
+  padding-inline: 23px;
 }
 .hero-actions .primary:hover {
   background: #143cc4;
@@ -894,15 +925,20 @@ footer .outline:hover {
 }
 .services {
   padding-block: var(--space);
-  background: var(--paper);
+  background: var(--deep);
+  color: white;
 }
 .service-spread {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
   gap: 7%;
 }
-.service-preview {
+.service-photographs {
   position: relative;
+}
+.service-preview {
+  position: absolute;
+  inset: 0 11% 16% 0;
   overflow: hidden;
   background: var(--edge);
 }
@@ -928,23 +964,25 @@ footer .outline:hover {
   justify-content: space-between;
   gap: 1.3em;
   padding: clamp(18px, 1.6vw, 32px) 0;
-  border-top: 1px solid var(--edge);
+  border-top: 1px solid #ffffff38;
 }
 .service-links a:last-child {
-  border-bottom: 1px solid var(--edge);
+  border-bottom: 1px solid #ffffff38;
 }
 .service-links h3 {
-  font-weight: 620;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  transition: color 0.22s;
 }
 .service-links p {
-  color: var(--muted);
+  color: #cad6ed;
   margin-top: 6px;
   max-width: 46ch;
   line-height: 1.42;
 }
 .service-links a:hover,
 .service-links a:focus-visible {
-  color: var(--blue);
+  color: #b7cfff;
 }
 .service-links a:is(:hover, :focus-visible) svg {
   transform: translateX(-6px);
@@ -955,7 +993,7 @@ footer .outline:hover {
     padding-block: 155px 55px;
   }
   .hero h1 {
-    font-size: 5.7vw;
+    font-size: 5.3vw;
   }
   .hero-actions a {
     gap: 14px;
@@ -963,12 +1001,9 @@ footer .outline:hover {
   }
   .open-tour {
     font-size: 15px;
-    gap: 8px;
+    gap: 24px;
   }
-  .print-stack img {
-    width: 58px;
-    height: 44px;
-  }
+
   .service-spread {
     gap: 5%;
   }
@@ -979,7 +1014,7 @@ footer .outline:hover {
     padding-block: 134px 43px;
   }
   .hero h1 {
-    font-size: 6vw;
+    font-size: 5.35vw;
   }
   .hero-actions {
     gap: 20px;
@@ -993,17 +1028,14 @@ footer .outline:hover {
     padding-inline: 15px;
   }
   .open-tour {
-    gap: 7px;
+    gap: 18px;
     font-size: 14px;
   }
-  .print-stack img {
-    width: 52px;
-    height: 41px;
-  }
+
   .service-spread {
     grid-template-columns: 1fr;
   }
-  .service-preview {
+  .service-photographs {
     display: none;
   }
   .service-links a {
@@ -1020,13 +1052,13 @@ footer .outline:hover {
   }
   .hero {
     --lead: clamp(107px, 13.2svh, 140px);
-    --headline: clamp(34px, 10.45vw, 60px);
+    --headline: clamp(30px, 9.65vw, 60px);
     background: #0d2850;
   }
   .hero-photo picture {
     width: 100%;
     /* Leave the bridge towers, 30% down the photograph, below the actions. */
-    height: min(73%, calc((100% - var(--lead) - 3.105 * var(--headline) - 78px) / 0.7));
+    height: min(73%, calc((100% - var(--lead) - 3.21 * var(--headline) - 78px) / 0.7));
     top: auto;
     mask-image: linear-gradient(180deg, transparent, black 25%);
   }
@@ -1038,8 +1070,8 @@ footer .outline:hover {
   }
   .hero h1 {
     font-size: var(--headline);
-    line-height: 1.035;
-    letter-spacing: -0.044em;
+    line-height: 1.07;
+    letter-spacing: -0.009em;
   }
   .hero-actions {
     gap: 24px;
@@ -1058,13 +1090,9 @@ footer .outline:hover {
     text-shadow: 0 1px 4px #061630;
   }
   .open-tour {
-    gap: 10px;
+    gap: 20px;
     align-self: flex-end;
     font-size: 15px;
-  }
-  .open-tour .print-stack img {
-    width: 52px;
-    height: 40px;
   }
 }
 @media (max-width: 410px) {
@@ -1081,9 +1109,6 @@ footer .outline:hover {
   }
 }
 @media (max-width: 360px) {
-  .hero h1 {
-    font-size: 10.4vw;
-  }
   .hero-actions svg {
     width: 16px;
   }
@@ -1148,5 +1173,131 @@ footer .outline:hover {
   ::view-transition-new(*) {
     height: 100%;
     object-fit: cover;
+  }
+}
+/* A paired exterior and interior, selected by the service under consideration. */
+.service-spread h2,
+.review-title h2 {
+  font: 400 clamp(37px, 3.2vw, 62px)/1.07 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+.service-inset {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 41%;
+  height: 41%;
+  border: solid var(--deep);
+  border-width: clamp(8px, 0.85vw, 18px) 0 0 clamp(8px, 0.85vw, 18px);
+}
+.place-link {
+  position: absolute;
+  inset: 84% 43% 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  font-size: clamp(15px, 1.28vw, 23px);
+  line-height: 1.28;
+  font-weight: 520;
+  letter-spacing: -0.025em;
+}
+.place-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.place-link small {
+  font-size: 14px;
+  display: block;
+  opacity: 0.8;
+  margin-top: 4px;
+  font-weight: 420;
+  letter-spacing: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .service-inset {
+    animation: interior 0.56s var(--ease) both;
+  }
+  .place-link {
+    animation: setline 0.42s var(--ease);
+  }
+}
+@keyframes interior {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (max-width: 580px) {
+  .service-spread h2,
+  .review-title h2 {
+    font-size: 8.3vw;
+  }
+  .legal span {
+    width: 100%;
+  }
+}
+
+/* The wordmark sits between the Sacramento rooftops and the open sky. */
+.riverfront {
+  width: 100%;
+  aspect-ratio: 800/323;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--deep);
+  color: #f2f5ff;
+}
+.riverfront img,
+.riverfront svg {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2010/996;
+}
+.riverfront img {
+  mix-blend-mode: luminosity;
+  opacity: 0.77;
+  mask-image: linear-gradient(transparent, #000 52%, transparent 83%);
+}
+.riverfront text {
+  font: 400 126px var(--display);
+  letter-spacing: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .riverfront {
+      view-timeline: --buildings block;
+      view-timeline-inset: 0;
+    }
+    .riverfront text {
+      animation: sign-rise linear both;
+      animation-timeline: --buildings;
+      animation-range: entry 0% entry 75%;
+    }
+  }
+}
+@keyframes sign-rise {
+  from {
+    transform: translateY(54px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+footer .footer-top {
+  padding-block: 24px 50px;
+}
+@media (max-width: 580px) {
+  footer .footer-top {
+    padding-block: 20px 38px;
+  }
+  .footer-top .broker-name {
+    max-width: none;
+    font-size: 20px;
   }
 }

@@ -1,0 +1,115 @@
+.brief {
+  display: none;
+}
+
+@media print {
+  @page property-brief {
+    size: auto;
+    margin: 12mm 13mm;
+  }
+
+  body:has(.brief) {
+    page: property-brief;
+  }
+  #root:has(.brief) > :not(main),
+  .details:has(.brief) > :not(.brief) {
+    display: none !important;
+  }
+  .details:has(.brief) {
+    width: auto;
+    padding: 0;
+  }
+
+  .brief {
+    --ink: #12223b;
+    --blue: #2548cf;
+    display: flex;
+    flex-direction: column;
+    min-height: clamp(249mm, 96vh, 266mm);
+    color: var(--ink);
+    background: white;
+    font: 440 11pt/1.42 var(--sans);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .brief-mast,
+  .brief-contact,
+  .brief-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brief-mast {
+    padding-bottom: 4mm;
+    border-bottom: 1.5pt solid var(--ink);
+  }
+  .brief-mast > span {
+    color: var(--blue);
+    font-weight: 650;
+  }
+  .brief h2 {
+    margin: 5mm 0 1mm;
+    font-size: 28pt;
+  }
+  .brief > img {
+    width: 100%;
+    height: clamp(84mm, 33vh, 94mm);
+    object-fit: cover;
+    margin-top: 4mm;
+  }
+
+  .brief-terms {
+    display: grid;
+    grid-template-columns: 30% 26% 1fr;
+    gap: 3mm;
+    margin-bottom: 4mm;
+    padding: 5mm 0;
+    border-bottom: 1pt solid var(--ink);
+  }
+  .brief .brief-terms dt {
+    margin-bottom: 1mm;
+    font: 650 8.5pt/1.2 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--blue);
+  }
+  .brief-terms dd {
+    font: 650 14pt/1.16 var(--title);
+    letter-spacing: -0.02em;
+  }
+  .brief-terms > :last-child dd {
+    font-size: 11.5pt;
+    text-wrap: balance;
+  }
+
+  .brief-specs {
+    margin: 4mm 0 6mm;
+    font-size: 10pt;
+  }
+  .brief-specs > div {
+    display: grid;
+    grid-template-columns: 33% 1fr;
+    border-top: 0.5pt solid #bac3d2;
+    padding: 1.65mm 0;
+  }
+  .brief-specs dt {
+    font-weight: 640;
+  }
+
+  .brief-contact {
+    margin-top: auto;
+    padding-top: 3mm;
+    border-top: 2pt solid var(--blue);
+    font-weight: 570;
+  }
+  .brief-contact strong {
+    font: 660 14pt/1 var(--title);
+    letter-spacing: -0.02em;
+  }
+  .brief-note {
+    margin-top: 2mm;
+    color: #46536a;
+    font-size: 8.5pt;
+  }
+}

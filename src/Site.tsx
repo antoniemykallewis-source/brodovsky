@@ -1,3 +1,4 @@
+import { Skyline } from './Skyline'
 import { PropertyTour } from './PropertyTour'
 import type { Saves } from './Listings'
 import { useState, useEffect, useRef } from 'react'
@@ -9,6 +10,7 @@ import {
   Menu,
   X,
   ArrowDown,
+  ArrowUp,
   CalendarDays,
   MapPin,
   Mail,
@@ -203,19 +205,40 @@ export function Services() {
     services.filter((s) => s.id === id),
   )
   const [active, setActive] = useState(options[0])
+  const subject = listings.find((item) => item.photo === active.photo)
   return (
     <section className="services" id="services">
       <div className="wrap service-spread">
-        <div className="service-preview" aria-hidden="true">
-          {options.map((s) => (
+        <div className="service-photographs">
+          <div className="service-preview" aria-hidden="true">
+            {options.map((s) => (
+              <img
+                key={s.id}
+                src={s.photo}
+                alt=""
+                loading="lazy"
+                className={active === s ? 'active' : ''}
+              />
+            ))}
+          </div>
+          {subject && (
+            <a key={subject.id} className="place-link" href={detailLink(subject)}>
+              <span>
+                {subject.name}
+                <small>{subject.city}, CA</small>
+              </span>
+              <ArrowRight size={18} />
+            </a>
+          )}
+          {subject?.gallery[0] && (
             <img
-              key={s.id}
-              src={s.photo}
-              alt=""
+              className="service-inset"
               loading="lazy"
-              className={active === s ? 'active' : ''}
+              alt=""
+              key={subject.gallery[0].src}
+              src={subject.gallery[0].src}
             />
-          ))}
+          )}
         </div>
         <div>
           <h2>Brokerage services</h2>
@@ -225,6 +248,7 @@ export function Services() {
                 <a
                   key={s.id}
                   href={serviceLink(s)}
+                  data-preview={active === s}
                   onFocus={() => setActive(s)}
                   onPointerEnter={() => setActive(s)}
                 >
@@ -371,10 +395,13 @@ export function Footer({ contact, item }: { contact: Contact; item?: Listing }) 
   return (
     <>
       <footer id="contact">
+        <Skyline />
         <div className="wrap">
           <div className="footer-top">
             <div>
-              <Brand />
+              <a href="./" className="broker-name">
+                Brodovsky Commercial Real Estate
+              </a>
               <p>CA DRE #{company.license}</p>
             </div>
             <div>
@@ -402,6 +429,9 @@ export function Footer({ contact, item }: { contact: Contact; item?: Listing }) 
           <div className="legal">
             <span>© {new Date().getFullYear()} Brodovsky CRE, Inc.</span>
             <a href="./credits.html">Sources and photography</a>
+            <a href="#root" className="to-top">
+              Back to top <ArrowUp size={17} />
+            </a>
           </div>
         </div>
       </footer>

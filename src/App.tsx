@@ -76,6 +76,7 @@ export function App({ path }: { path: string }) {
       {subject !== null && (
         <Inquiry
           key={subject}
+          item={item}
           subject={subject}
           back={item ? () => setSubject(null) : undefined}
           close={() => setSubject(null)}

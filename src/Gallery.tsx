@@ -80,6 +80,9 @@ function Stage({ item, index, choose, full, expand }: StageProps) {
     return () => window.removeEventListener('resize', reset)
   }, [full])
 
+  // A new fragment can change the full-screen photo while it is zoomed in.
+  useEffect(() => setView(fit), [index])
+
   function navigate(step: number) {
     const track = rail.current!
     const state = interaction.current
@@ -201,6 +204,20 @@ function Stage({ item, index, choose, full, expand }: StageProps) {
     })
   }, [index])
 
+  const controls = count > 1 && (
+    <div className="photo-nav">
+      <button aria-label="Previous photo" onClick={() => navigate(-1)}>
+        <ArrowLeft size={19} />
+      </button>
+      <span aria-live="polite" aria-atomic="true">
+        {index + 1} / {count}
+      </span>
+      <button aria-label="Next photo" onClick={() => navigate(1)}>
+        <ArrowRight size={19} />
+      </button>
+    </div>
+  )
+
   return (
     <div className="gallery-stage" onKeyDown={keys}>
       <div className="gallery-photo">
@@ -209,7 +226,7 @@ function Stage({ item, index, choose, full, expand }: StageProps) {
           tabIndex={-1}
           className="gallery-frame"
           data-zoom={view.scale > 1}
-          style={{ viewTransitionName: !full && !index ? 'property-' + item.id : 'none' }}
+          style={{ viewTransitionName: full ? 'none' : 'property-' + item.id }}
           onPointerDown={down}
           onPointerMove={move}
           onPointerUp={end}
@@ -248,20 +265,14 @@ function Stage({ item, index, choose, full, expand }: StageProps) {
             <Maximize2 size={18} />
           </button>
         )}
-        {count > 1 && (
-          <div className="photo-nav">
-            <button aria-label="Previous photo" onClick={() => navigate(-1)}>
-              <ArrowLeft size={19} />
-            </button>
-            <span aria-live="polite" aria-atomic="true">
-              {index + 1} / {count}
-            </span>
-            <button aria-label="Next photo" onClick={() => navigate(1)}>
-              <ArrowRight size={19} />
-            </button>
-          </div>
-        )}
+        {full && controls}
       </div>
+      {!full && (
+        <div className="gallery-caption">
+          <span>{photos[index].alt}</span>
+          {controls}
+        </div>
+      )}
       {full && (
         <div className="gallery-tools">
           <div>
@@ -314,10 +325,29 @@ function Stage({ item, index, choose, full, expand }: StageProps) {
   )
 }
 
-export function Gallery({ item }: { item: Listing }) {
+export function Gallery({ item, onPhotoChange }: { item: Listing; onPhotoChange: () => void }) {
   const viewer = useRef<HTMLDialogElement>(null)
-  const [index, choose] = useState(0)
+  const [index, setIndex] = useState(0)
   const [expanded, show] = useState(false)
+  useEffect(() => {
+    // Hydrate the same first frame as the server before reading a shared link.
+    function restore() {
+      onPhotoChange()
+      const photo = Number(/^#photo-([1-9]\d*)$/.exec(location.hash)?.[1])
+      setIndex(photo <= item.gallery.length + 1 ? photo - 1 : 0)
+    }
+    restore()
+    window.addEventListener('hashchange', restore)
+    return () => window.removeEventListener('hashchange', restore)
+  }, [item, onPhotoChange])
+
+  function choose(next: number) {
+    onPhotoChange()
+    setIndex(next)
+    // A whole gallery visit remains one history entry, including in the lightbox.
+    history.replaceState(history.state, '', '#photo-' + (next + 1))
+  }
+
   useEffect(() => {
     if (expanded) {
       viewer.current?.showModal()

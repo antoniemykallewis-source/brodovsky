@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Phone, Download, Share2, Maximize2, MapPin } from 'lucide-react'
+import { Brief } from './Brief'
+import { useState, useEffect, useCallback } from 'react'
+import { ArrowLeft, ArrowRight, Phone, Download, Printer, Share2, Maximize2, MapPin } from 'lucide-react'
 import { listings, company, detailLink, fullAddress, dateText, type Listing } from './content'
 import { SaveButton, type Saves } from './Listings'
 import type { Contact } from './Site'
@@ -12,6 +13,12 @@ export default function Detail({
   ...saves
 }: { item: Listing; contact: Contact } & Saves) {
   const [share, setShare] = useState<'copy' | 'copied' | 'manual'>('copy')
+  const clearShare = useCallback(() => setShare('copy'), [])
+  useEffect(() => {
+    if (share !== 'copied') return
+    const timer = window.setTimeout(clearShare, 2200)
+    return () => window.clearTimeout(timer)
+  }, [share, clearShare])
   const tour = () => contact('Tour: ' + item.name)
   const lease = item.deal === 'For Lease'
   const address = fullAddress(item)
@@ -33,6 +40,15 @@ export default function Detail({
           All properties
         </a>
         <div>
+          <button
+            className="print-brief"
+            aria-label="Print property brief"
+            title="Print or save as PDF"
+            onClick={() => window.print()}
+          >
+            <Printer size={18} />
+            <span>Print brief</span>
+          </button>
           <button onClick={copy}>
             <Share2 size={17} />
             {share === 'copied' ? 'Link copied' : 'Copy link'}
@@ -63,15 +79,24 @@ export default function Detail({
         </a>
       </div>
       <div className="property-layout">
-        <Gallery item={item} />
+        <Gallery item={item} onPhotoChange={clearShare} />
         <aside className="sheet">
           <span>{lease ? 'Lease rate' : 'Asking price'}</span>
-          <strong>{item.price}</strong>
+          <strong>
+            {item.price.split('/SF')[0]}
+            {item.price.includes('/SF') && <small> /SF{item.price.split('/SF')[1]}</small>}
+          </strong>
           <dl>
             <div>
               <dt>{lease ? 'Space offered' : 'Building area'}</dt>
               <dd>{item.size}</dd>
             </div>
+            {item.specs['Monthly base rent'] && (
+              <div>
+                <dt>Monthly base rent</dt>
+                <dd>{item.specs['Monthly base rent']}</dd>
+              </div>
+            )}
             <div>
               <dt>{lease ? 'Availability' : 'Status'}</dt>
               <dd>{item.available}</dd>
@@ -157,6 +182,7 @@ export default function Detail({
           <ArrowRight size={26} />
         </a>
       )}
+      <Brief item={item} />
     </article>
   )
 }

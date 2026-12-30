@@ -1,49 +1,82 @@
 .open-tour {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 64px;
-  font-size: 16px;
-  font-weight: 560;
+  gap: 30px;
+  min-height: 68px;
+  font-size: clamp(16px, 1.2vw, 21px);
+  font-weight: 520;
   letter-spacing: -0.015em;
   color: white;
   text-shadow: 0 1px 5px #0a142d;
 }
+.tour-text {
+  border-bottom: 1px solid currentColor;
+  line-height: 1.85;
+}
 .print-stack {
   display: grid;
-  margin-right: 15px;
+  position: relative;
+  transform: rotate(-6deg);
+  margin-right: 2px;
 }
 .print-stack img {
   grid-area: 1 / 1;
-  border: 2px solid white;
-  border-radius: 4px;
-  box-shadow: 0 3px 8px #06112859;
-  transition: transform 0.55s var(--ease);
-  transform-origin: center 150%;
+  width: clamp(99px, 8.6vw, 155px);
+  height: auto;
+  aspect-ratio: 1.43;
+  border: 4px solid #f8f9f9;
+  border-bottom-width: 10px;
+  box-shadow: 0 3px 12px #06112866;
+  transform-origin: 65% 115%;
+  transition: transform 0.62s var(--ease);
 }
 .print-stack img:first-child {
-  transform: rotate(12deg);
+  transform: rotate(18deg) translateY(-7%);
 }
 .print-stack img:nth-child(2) {
-  transform: rotate(-13deg);
+  transform: rotate(-7deg) translateX(-9%);
 }
-.print-stack img:last-child {
-  transform: rotate(-1deg);
+.print-stack .postmark {
+  width: 55%;
+  position: absolute;
+  top: -29%;
+  left: -39%;
+  transform: rotate(-18deg);
+  color: white;
+  filter: drop-shadow(0 1px 2px #11284a88);
+  transition: transform 0.6s var(--ease);
+}
+.print-stack img:nth-child(3) {
+  transform: rotate(4deg);
 }
 .open-tour:is(:hover, :focus-visible) .print-stack img:first-child {
-  transform: translate(-5%, -10%) rotate(9deg);
+  transform: rotate(25deg) translateY(-18%);
 }
 .open-tour:is(:hover, :focus-visible) .print-stack img:nth-child(2) {
-  transform: translate(-68%, -15%) rotate(-22deg);
+  transform: translate(-51%, -12%) rotate(-17deg);
 }
-.open-tour:is(:hover, :focus-visible) .print-stack img:last-child {
-  transform: translate(-36%, -28%) rotate(-6deg);
+.open-tour:is(:hover, :focus-visible) .print-stack img:nth-child(3) {
+  transform: translate(-16%, -24%) rotate(5deg);
 }
-.open-tour > svg {
-  transition: transform 0.36s var(--ease);
+.open-tour:is(:hover, :focus-visible) .postmark {
+  transform: translate(-65%, -29%) rotate(2deg);
 }
-.open-tour:hover > svg {
-  transform: translateX(5px);
+@media (max-width: 1100px) {
+  .print-stack img {
+    width: 90px;
+    border-width: 3px 3px 7px;
+  }
+  .open-tour {
+    gap: 24px;
+  }
+}
+@media (max-width: 850px) {
+  .print-stack img {
+    width: 72px;
+  }
+  .open-tour {
+    gap: 18px;
+  }
 }
 .tour {
   --shot: min(72vw, 90dvh, 1100px);

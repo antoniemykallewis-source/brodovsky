@@ -6,20 +6,39 @@
 
 The first screen answers two questions. Where does Mike work, and which route should I take? A tenant or buyer can jump straight to availability. The owner route puts help with leasing, selling and managing a property together. The broker’s number stays within reach.
 
-The cover is Stephen Leonardi’s photograph of Tower Bridge at dusk. A separate phone crop leaves the main actions above the span. Deep navy and white carry most of the interface. Cobalt distinguishes the next action or the current selection. Archivo sets headlines and Schibsted Grotesk sets the reading text and property information.
+The cover is Stephen Leonardi’s photograph of Tower Bridge at dusk. A separate phone crop leaves the main actions above the span. Deep navy and white carry most of the interface. Cobalt distinguishes the next action or the current selection. Brodovsky Lift is a custom set of capital letters drawn for this site. Schibsted Grotesk sets the reading text and property information.
 
 ## What to try
 
 - Open the stack of listing photos on the river. Drag the pictures, swipe, use the arrow keys or jump to an address with a thumbnail. Save a property and close the preview. The bookmark follows it into the main catalog.
 - Move across a property photo to look inside. On a touchscreen, swipe the picture. For a keyboard, focus the link and use the left and right arrows. Prices and areas remain visible. Each listing opens on its own URL.
 - Switch between leases and sales. Properties that stay in the grid move to their new positions. Opening a property and using the browser’s Back button restores the selected filter. Where supported, the photo travels into the detail view.
-- Expand a gallery image. Pinch, double-tap or use the zoom controls. Inspect the image by dragging or using arrow keys. Escape closes the viewer.
+- Expand a gallery image. Pinch, double-tap or use the zoom controls. Inspect the image by dragging or using arrow keys. Escape closes the viewer. Copy link shares the selected photo. On a property page, Print brief opens a one-page sheet you can take on a tour or save as a PDF.
 - Scroll past the last listing in the unfiltered grid. The illustration is an original drawing of Tower Bridge. The lift span, counterweights and sailboat move together as you scroll. The skyline stays still.
 - On larger screens, focus or hover over each service to preview one of Mike’s buildings. On small screens, use the service links directly.
 
 The browser controls page scrolling. The interaction layer uses scroll snap, scroll-driven CSS, the Web Animations API, pointer events and same-origin View Transitions. The routes, photographs and pricing remain available without browser support for the optional motion. Reduced motion keeps the bridge illustration still, removes the page transitions and switches to immediate scrolling.
 
 The inventory is a manually maintained snapshot. Confirm terms with Mike. The GitHub Pages build offers a direct phone number, the existing brokerage form and clearly identified email drafts. A calendar reservation or automatic email needs a configured provider.
+
+## 2026 studio references
+
+The strongest reference was local. On [LPAS’s Cosumnes River College spread](https://www.awwwards.com/inspiration/flexible-and-scalable-portfolio-pages-lpas), a line drawing, a broad exterior and interior photography tell different parts of the same Sacramento building’s story. That suggested a useful constraint for Brodovsky. Every illustration should refer to an actual place. Every service image should lead to a building a visitor can inspect.
+
+### Lettering and photography
+
+- [Son Daven](https://www.awwwards.com/sites/son-daven) makes the connection between local architecture and graphic detail feel specific to the Carpathians. Here the lift towers supplied the proportions for the capital letters. The bridge in the postmark is drawn separately at stamp size.
+- [Tengile MalaMala Collection](https://www.awwwards.com/inspiration/page-layout-tengile-malamala-collection) uses the space between architectural features to position the type. The longest Sacramento line stops before the nearer tower. On phones the full headline moves above both towers.
+- [Mittel Grotesk](https://tympanus.net/codrops/2026/12/17/mittel-grotesk-variable-font/) describes testing type in context. Four different headline treatments were compared against the same bridge photo. The custom face stays with the wordmark and a few large headings. Schibsted handles names, dollar amounts, units and form fields.
+- [Thebe Magugu’s collection archive](https://www.awwwards.com/inspiration/collections-archive-as-a-bookshelf-thebe-magugu) gives an archive the physical character of books. The preview here opens from a stack of Sacramento postcards. The first print is The Orleans, the first property in the preview.
+
+### Finding a property
+
+- [ERA Residence](https://www.awwwards.com/inspiration/listing-page-era-residence) and [LIKOVA](https://www.awwwards.com/inspiration/property-finder-likova) keep commercial information easy to scan alongside the architecture. The Brodovsky sale and lease tabs sit at the lower edge of each image. Price and size share a baseline, with the lease basis spelled out beside the rate.
+- [Grids](https://www.awwwards.com/sites/grids-1) explores how changing proportions sets the pace of a page. The seven-property view opens with two large photographs, then settles into three columns. Filtered results and small screens use simpler arrangements.
+- [Dwell](https://www.awwwards.com/inspiration/contact-us-dwell-a-new-way-home) keeps property photography in its interest form. The inquiry here includes the selected building, street address and suite so someone comparing locations can double-check before requesting a tour.
+- [OTTO Vase U (III)](https://www.cssdesignawards.com/sites/otto-vase-u-iii/50738/) and [The Fold](https://www.cssdesignawards.com/sites/the-fold/50839/) informed the printed sheet. It leads with one photograph and the terms someone would check at a showing. Contact details and the source date stay on that same page.
+- [Noho’s development notes](https://tympanus.net/codrops/2026/10/15/noho-redesign/) discuss the cost of motion outside the viewport. A CSS view timeline lifts Brodovsky’s name behind the traced Sacramento roofs as they come into view. The static composition is complete when motion is reduced or the browser lacks timeline support.
 
 ## Research on motion and free code
 

@@ -27,7 +27,9 @@ The inventory in `src/inventory.json` is a manually maintained snapshot of [the 
 
 - Keep the original ID of a property when making corrections. Use the existing record format and check the unit of every price. Put local photos, plans and public leasing brochures in the matching folders under `public/`. Keep restricted offering memoranda off the public site.
 - Add a property marker to `src/Markets.tsx`. The source map and projection notes are in `public/markets/SOURCES.md`. Use a 1200-pixel JPEG in `public/social/` with the cover photo’s basename for a social preview.
-- Confirm that publication rights cover photos, flyer assets and review excerpts. Source links are in `public/credits.html` and on the property pages. The Tower Bridge sunset is by Stephen Leonardi (Pexels). The daytime skyline in the photo library is by Quintin Soloviev (CC BY 4.0).
+- Confirm that publication rights cover photos, flyer assets and review excerpts. Source links are in `public/credits.html` and on the property pages. The Tower Bridge sunset is by Stephen Leonardi (Pexels). The monochrome footer uses a masked crop of Quintin Soloviev’s Sacramento skyline (CC BY 4.0). Keep the attribution when changing the footer.
+- The original display typeface is built from outlines in `scripts/lettering.py`. Run `python3 scripts/lettering.py` with fontTools installed to regenerate `public/type/lift.woff` after editing the outlines. The font is committed, so routine Vite builds need only Node.
+- A listing’s gallery accepts a link such as `600-broadway.html#photo-2`. The first photo is the cover. Keep the gallery order stable for shared links. Print brief uses the same property data. Check Letter and A4 previews after changing the description or adding specifications.
 - Remove withdrawn listings and any materials that should no longer be public from both public and docs. Check the sitemap and all links, including downloads and inquiry actions, after publishing.
 
 ## Hosting

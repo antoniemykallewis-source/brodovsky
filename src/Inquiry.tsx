@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, Check, Copy, Mail, Phone, X } from 'lucide-react'
-import { company } from './content'
+import { company, type Listing, fullAddress } from './content'
 import './inquiry.css'
 
-type Props = { subject: string; back?: () => void; close: () => void }
+type Props = { item?: Listing; subject: string; back?: () => void; close: () => void }
 type RequestType = 'question' | 'callback' | 'tour'
 type Draft = {
   name: string
@@ -23,17 +23,17 @@ const bookingURL = import.meta.env.VITE_BOOKING_URL?.trim()
 const options = { question: 'Email', callback: 'Callback', tour: 'Tour' }
 const requests = { question: 'Property inquiry', callback: 'Callback request', tour: 'Tour request' }
 const prompts: Record<string, string> = {
-  'Tenant Representation': 'Where do you want to open, and how much space do you need?',
-  'Landlord Representation': 'Tell Mike about your property and your ideal tenant.',
-  'Investment Sales': 'What are you looking to buy or sell?',
-  'Property Management': 'What do you need help managing?',
+  'Tenant representation': 'Where do you want to open, and how much space do you need?',
+  'Landlord representation': 'Tell Mike about your property and your ideal tenant.',
+  'Investment sales': 'What are you looking to buy or sell?',
+  'Property management': 'What do you need help managing?',
 }
 
 function today() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Los_Angeles' }).format(new Date())
 }
 
-export function Inquiry({ subject, back, close }: Props) {
+export function Inquiry({ item, subject, back, close }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const controller = useRef<AbortController | null>(null)
   const topic = subject.replace(/^(call:|tour:|request a tour\b:?)/i, '').trim()
@@ -239,7 +239,17 @@ export function Inquiry({ subject, back, close }: Props) {
                 </button>
               ))}
             </div>
-            {topic && <p className="inq-topic">{topic}</p>}
+            {item && topic.includes(item.name) ? (
+              <div className="inq-property">
+                <img src={item.thumbnail} alt="" />
+                <div>
+                  <strong>{topic}</strong>
+                  <span>{fullAddress(item)}</span>
+                </div>
+              </div>
+            ) : (
+              topic && <p className="inq-topic">{topic}</p>
+            )}
             {scheduled && bookingURL?.startsWith('https://') && (
               <a className="inq-book" href={bookingURL} target="_blank" rel="noopener noreferrer">
                 View available times

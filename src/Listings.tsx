@@ -1,7 +1,7 @@
 import { River } from './River'
 import { flushSync } from 'react-dom'
 import { useState, useEffect, useRef } from 'react'
-import { Bookmark, Map as MapIcon, Grid2X2, ChevronRight } from 'lucide-react'
+import { Bookmark, Map as MapIcon, Grid2X2 } from 'lucide-react'
 import { listings, detailLink, type Listing, company } from './content'
 import { PropertyMap } from './Markets'
 import type { Contact } from './Site'
@@ -26,6 +26,11 @@ export function SaveButton({ item, saved, save }: { item: Listing } & Saves) {
 }
 
 export function Card({ item, ...saves }: { item: Listing } & Saves) {
+  const address = item.address.startsWith(item.name)
+    ? [item.address.slice(item.name.length).replace(/^, /, ''), item.city + ', CA']
+        .filter(Boolean)
+        .join(' · ')
+    : item.address + ', ' + item.city
   const [preview, show] = useState(0)
   const touch = useRef<{ x: number; y: number } | null>(null)
   const count = 1 + item.gallery.length
@@ -33,7 +38,7 @@ export function Card({ item, ...saves }: { item: Listing } & Saves) {
   return (
     <article className="listing-card">
       <a
-        href={detailLink(item)}
+        href={detailLink(item) + (preview ? '#photo-' + (preview + 1) : '')}
         className="property"
         onKeyDown={(e) => {
           if (count === 1 || e.metaKey || e.ctrlKey || e.altKey) return
@@ -96,16 +101,14 @@ export function Card({ item, ...saves }: { item: Listing } & Saves) {
           <span className={'deal ' + (item.deal === 'For Sale' ? 'sale' : '')}>{item.deal}</span>
         </div>
         <div className="card-body">
-          <div className="card-top">
-            <h3>{item.name}</h3>
-            <ChevronRight size={21} />
-          </div>
-          <p>{item.address === item.name ? item.city + ', CA' : item.address + ', ' + item.city}</p>
+          <h3>{item.name}</h3>
+          <p>{address}</p>
           <div className="card-spec">
-            <span>{item.type}</span>
-            <span>{item.size}</span>
+            <span>
+              {item.type} · {item.size}
+            </span>
+            <strong>{item.price}</strong>
           </div>
-          <strong>{item.price}</strong>
         </div>
       </a>
       <SaveButton item={item} {...saves} />
@@ -240,7 +243,11 @@ export function Catalog({ contact, ...saves }: { contact: Contact } & Saves) {
       ) : map ? (
         <PropertyMap items={items} />
       ) : (
-        <div className="cards">
+        <div
+          className={
+            'cards' + (!savedOnly && items.length > 1 && items.length % 3 === 1 ? ' lead-pair' : '')
+          }
+        >
           {items.map((item) => (
             <Card item={item} key={item.id} {...saves} />
           ))}
