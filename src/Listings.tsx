@@ -1,32 +1,17 @@
-import { useState, type MouseEvent } from 'react'
-import {
-  Bookmark,
-  SlidersHorizontal,
-  ArrowUpRight,
-  Map as MapIcon,
-  LayoutGrid,
-  List,
-  X,
-  MapPin,
-} from 'lucide-react'
-import { listings, demoListings, area, detailLink, dollars, unitPrice, type Listing } from './content'
+import { useState, useEffect } from 'react'
+import { Bookmark, Map, Grid2X2, ChevronRight } from 'lucide-react'
+import { listings, detailLink, type Listing, company } from './content'
 import { PropertyMap } from './Markets'
 import type { Contact } from './Site'
-export type SaveProps = { saved: string[]; save: (id: string) => void }
-export type Open = (item: Listing) => void
+import './catalog.css'
 
-const arrangements = [
-  ['Grid', LayoutGrid],
-  ['List', List],
-  ['Map', MapIcon],
-] as const
-const tabs = ['All', 'For Lease', 'For Sale'] as const
-const defaults = { city: '', kind: '', min: '', max: '' }
+export type Saves = { saved: string[]; save: (id: string) => void }
 
-export function SaveButton({ item, saved, save }: { item: Listing } & SaveProps) {
+export function SaveButton({ item, saved, save }: { item: Listing } & Saves) {
   const on = saved.includes(item.id)
   return (
     <button
+      type="button"
       className="bookmark"
       onClick={() => save(item.id)}
       aria-pressed={on}
@@ -38,239 +23,160 @@ export function SaveButton({ item, saved, save }: { item: Listing } & SaveProps)
   )
 }
 
-export function Card({ item, open, ...saves }: { item: Listing; open: Open } & SaveProps) {
-  const [peek, preview] = useState(false)
-  const lease = item.deal === 'For Lease'
-  function visit(e: MouseEvent) {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
-    e.preventDefault()
-    open(item)
-  }
+export function Card({ item, ...saves }: { item: Listing } & Saves) {
   return (
     <article className="listing-card">
-      <a
-        href={detailLink(item)}
-        onClick={visit}
-        onPointerEnter={(e) => {
-          if (e.pointerType === 'mouse' && e.currentTarget.closest('.cards')) preview(true)
-        }}
-        className="property"
-      >
-        <span className="property-image">
-          <img src={item.thumbnail || item.photo} alt="" loading="lazy" />
-          {peek && item.gallery.length > 0 && (
-            <img
-              onLoad={(e) => e.currentTarget.classList.add('loaded')}
-              className="peek"
-              loading="lazy"
-              src={item.gallery[0].src}
-              alt=""
-            />
-          )}
-        </span>
-        <span className="listing-badge">{item.deal}</span>
-        <span className="card-city">
-          <MapPin size={14} />
-          {item.city}, CA
-        </span>
-        <h3>{item.name}</h3>
-        <span className="card-type">{item.type}</span>
-        <span className="card-size">{item.size}</span>
-        <span className="card-price">
-          {dollars(item.price)}
-          {lease && <small> /mo</small>}
-          <small>{unitPrice(item)}</small>
-        </span>
-        <ArrowUpRight className="detail-arrow" size={20} />
+      <a href={detailLink(item)} className="property">
+        <div className="card-photo">
+          <img src={item.thumbnail} alt={item.alt} loading="lazy" width="800" height="525" />
+          <span className={'deal ' + (item.deal === 'For Sale' ? 'sale' : '')}>{item.deal}</span>
+        </div>
+        <div className="card-body">
+          <div className="card-top">
+            <h3>{item.name}</h3>
+            <ChevronRight size={21} />
+          </div>
+          <p>{item.address === item.name ? item.city + ', CA' : item.address + ', ' + item.city}</p>
+          <div className="card-spec">
+            <span>{item.type}</span>
+            <span>{item.size}</span>
+          </div>
+          <strong>{item.price}</strong>
+        </div>
       </a>
       <SaveButton item={item} {...saves} />
     </article>
   )
 }
 
-export function Catalog({ open, contact, ...saves }: { open: Open; contact: Contact } & SaveProps) {
-  const [deal, setDeal] = useState<(typeof tabs)[number]>('All')
-  const [savedOnly, only] = useState(false)
-  const [mode, setMode] = useState('Grid')
-  const [expanded, expand] = useState(false)
-  const [fields, setFields] = useState(defaults)
-  const count = Object.values(fields).filter(Boolean).length
-  function field(k: keyof typeof fields, v: string) {
-    setFields({ ...fields, [k]: v })
+const tabs = ['All', 'For Lease', 'For Sale', 'Saved'] as const
+type Tab = (typeof tabs)[number]
+export function Catalog({ contact, ...saves }: { contact: Contact } & Saves) {
+  const [selected, set] = useState<Tab>('All')
+  const [map, toggle] = useState(false)
+  useEffect(() => {
+    const restore = () => {
+      const state = history.state?.catalog
+      const params = new URLSearchParams(location.search)
+      const initial =
+        params.get('type') === 'lease' ? 'For Lease' : params.get('type') === 'sale' ? 'For Sale' : 'All'
+      set(tabs.includes(state?.selected) ? state.selected : initial)
+      toggle(!!state?.map)
+    }
+    restore()
+    window.addEventListener('pageshow', restore)
+    return () => window.removeEventListener('pageshow', restore)
+  }, [])
+  function choose(tab: Tab, onMap: boolean) {
+    set(tab)
+    toggle(onMap)
+    const url = new URL(location.href)
+    if (tab === 'For Lease' || tab === 'For Sale')
+      url.searchParams.set('type', tab === 'For Lease' ? 'lease' : 'sale')
+    else url.searchParams.delete('type')
+    history.replaceState({ ...history.state, catalog: { selected: tab, map: onMap } }, '', url)
   }
-  function clear() {
-    setDeal('All')
-    setFields(defaults)
-    only(false)
-  }
-  const items = listings.filter(
-    (i) =>
-      (!savedOnly || saves.saved.includes(i.id)) &&
-      (deal === 'All' || deal === i.deal) &&
-      (!fields.city || fields.city === i.city) &&
-      (!fields.kind || fields.kind === i.type) &&
-      (!fields.min || area(i) >= Number(fields.min)) &&
-      (!fields.max || i.price <= Number(fields.max)),
+  const savedOnly = selected === 'Saved'
+  const items = listings.filter((i) =>
+    savedOnly ? saves.saved.includes(i.id) : selected === 'All' || selected === i.deal,
   )
   return (
-    <section className="wrap listings" id="listings">
+    <section className="wrap catalog" id="listings" aria-labelledby="listings-title">
       <div className="catalog-head">
-        <div className="catalog-title">
-          <h2 tabIndex={-1}>Properties</h2>
-          {demoListings && <span>Sample listings</span>}
-        </div>
-        <div className="catalog-controls">
-          <div className="deals" role="group" aria-label="Transaction">
-            {tabs.map((d) => (
-              <button
-                key={d}
-                aria-pressed={deal === d}
-                onClick={() => {
-                  if (deal !== d) field('max', '')
-                  setDeal(d)
-                  only(false)
-                }}
-              >
-                {d}
-              </button>
-            ))}
-            <button
-              aria-pressed={savedOnly}
-              onClick={() => {
-                only(!savedOnly)
-              }}
-            >
-              <Bookmark size={15} fill={savedOnly ? 'currentColor' : 'none'} />
-              Saved{saves.saved.length ? ' (' + saves.saved.length + ')' : ''}
-            </button>
+        <h2 id="listings-title">Available properties</h2>
+        <div className="controls">
+          <div role="group" className="tabs" aria-label="Property type">
+            {tabs.map(
+              (t) =>
+                (t !== 'Saved' || saves.saved.length > 0 || savedOnly) && (
+                  <button key={t} aria-pressed={t === selected} onClick={() => choose(t, map)}>
+                    {t === 'Saved'
+                      ? 'Saved (' + saves.saved.length + ')'
+                      : t === 'All'
+                        ? 'All'
+                        : t === 'For Lease'
+                          ? 'For lease'
+                          : 'For sale'}
+                  </button>
+                ),
+            )}
           </div>
-          <div className="view-controls">
-            <button className="filter-toggle" aria-expanded={expanded} onClick={() => expand(!expanded)}>
-              <SlidersHorizontal size={17} />
-              Filters{count ? ' (' + count + ')' : ''}
-            </button>
-            <div className="modes" role="group" aria-label="Property views">
-              {arrangements.map(([key, Icon]) => (
-                <button
-                  aria-label={key + ' view'}
-                  title={key + ' view'}
-                  key={key}
-                  aria-pressed={mode === key}
-                  onClick={() => setMode(key)}
-                >
-                  <Icon size={19} />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-      {expanded && (
-        <div className="filters">
-          <label>
-            Location
-            <select value={fields.city} onChange={(e) => field('city', e.target.value)}>
-              <option value="">All cities</option>
-              {[...new Set(listings.map((i) => i.city))].sort().map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Property type
-            <select value={fields.kind} onChange={(e) => field('kind', e.target.value)}>
-              <option value="">All types</option>
-              {[...new Set(listings.map((i) => i.type))].sort().map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Min. size (SF)
-            <input
-              value={fields.min}
-              type="number"
-              inputMode="numeric"
-              placeholder="Any"
-              min="0"
-              onChange={(e) => field('min', e.target.value)}
-            />
-          </label>
-          <label>
-            {deal === 'For Lease'
-              ? 'Max. rent /mo ($)'
-              : deal === 'For Sale'
-                ? 'Max. price ($)'
-                : 'Max. price or rent /mo ($)'}
-            <input
-              value={fields.max}
-              type="number"
-              inputMode="numeric"
-              placeholder="Any"
-              min="0"
-              onChange={(e) => field('max', e.target.value)}
-            />
-          </label>
-          <button onClick={clear}>Reset all</button>
-          <button className="apply" aria-label="Close filters" onClick={() => expand(false)}>
-            <X size={19} />
+          <button
+            type="button"
+            className="map-toggle"
+            aria-label={map ? 'Grid view' : 'Map view'}
+            aria-pressed={map}
+            onClick={() => choose(selected, !map)}
+          >
+            {map ? <Grid2X2 size={18} /> : <Map size={18} />} {map ? 'Grid' : 'Map'}
+            <span>view</span>
           </button>
         </div>
-      )}
-      <p role="status" className="sr">
-        {items.length} results
+      </div>
+      <p className="sr" role="status">
+        {items.length} properties
       </p>
       {items.length === 0 ? (
         <div className="nothing">
-          <h3>
-            {savedOnly && !saves.saved.length
-              ? 'No saved properties yet.'
-              : 'No properties match these filters.'}
-          </h3>
-          <p>
-            {savedOnly && !saves.saved.length
-              ? 'Use the bookmark on a property to keep it on this device.'
-              : 'Try another city, property type or budget.'}
-          </p>
-          <button className="under" onClick={clear}>
-            See all properties
-          </button>
+          <p>No saved properties yet.</p>
+          <button onClick={() => choose('All', false)}>View all properties</button>
         </div>
-      ) : mode === 'Map' ? (
-        <PropertyMap items={items} open={open} />
+      ) : map ? (
+        <PropertyMap items={items} />
       ) : (
-        <div className={mode === 'Grid' ? 'cards' : 'rows'}>
-          {mode === 'List' && (
-            <div className="column-names" aria-hidden="true">
-              <span>Property</span>
-              <span>Location</span>
-              <span>Type</span>
-              <span>Size</span>
-              <span>Price</span>
+        <div className="cards">
+          {items.map((item) => (
+            <Card item={item} key={item.id} {...saves} />
+          ))}
+          {!savedOnly && (
+            <div className="finder">
+              <h3>
+                {selected === 'For Sale'
+                  ? 'Looking to buy a building?'
+                  : 'Looking for a different space?'}
+              </h3>
+              <p>
+                {selected === 'For Sale'
+                  ? 'Tell Mike about your investment goals and the area you’re considering.'
+                  : 'Tell Mike where you’d like to be and what you can spend each month.'}
+              </p>
+              <a className="phone" href={company.call}>
+                Call {company.phone}
+              </a>
+              <a
+                className="inline"
+                href={
+                  selected === 'For Sale' ? './investment-sales.html' : './tenant-representation.html'
+                }
+              >
+                {selected === 'For Sale' ? 'Investment sales' : 'Tenant representation'}
+              </a>
             </div>
           )}
-          {items.map((item) => (
-            <Card key={item.id} item={item} open={open} {...saves} />
-          ))}
         </div>
       )}
-      {savedOnly && items.length > 0 && (
-        <button
-          className="under ask-saved"
-          onClick={() => contact('Saved properties: ' + items.map((i) => i.name).join(', '))}
-        >
-          {items.length === 1 ? 'Ask about this property' : 'Ask about these properties'}{' '}
-          <ArrowUpRight size={17} />
-        </button>
-      )}
-      {demoListings && (
-        <p className="disclosure">
-          These properties are fictional examples. Photos are illustrative.{' '}
-          <button onClick={() => contact('Current availability')}>
-            Ask about current availability.
+      <div className="availability">
+        {savedOnly && items.length ? (
+          <button
+            className="inline"
+            onClick={() => contact('Saved properties · ' + items.map((i) => i.name).join(', '))}
+          >
+            Ask about saved properties
           </button>
-        </p>
-      )}
+        ) : (
+          <p>
+            Rates and availability can change.{' '}
+            <a href={company.profile} target="_blank" rel="noreferrer">
+              Check Mike’s listings on LoopNet
+            </a>{' '}
+            or{' '}
+            <button className="inline" onClick={() => contact('Current availability')}>
+              ask about a space
+            </button>
+            .
+          </p>
+        )}
+      </div>
     </section>
   )
 }

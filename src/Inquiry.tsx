@@ -1,80 +1,83 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowUpRight, Check, Copy, Mail, Phone, X } from 'lucide-react'
-import { company, demoListings, listings } from './content'
+import { ArrowLeft, Check, Copy, Mail, Phone, X } from 'lucide-react'
+import { company } from './content'
 import './inquiry.css'
 
 type Props = { subject: string; back?: () => void; close: () => void }
-type Draft = { name: string; email: string; message: string; day: string; time: string }
+type RequestType = 'question' | 'callback' | 'tour'
+type Draft = {
+  name: string
+  phone: string
+  email: string
+  message: string
+  day: string
+  time: string
+  kind: RequestType
+}
 type Status = 'idle' | 'sending' | 'sent' | 'draft' | 'error'
 
-// Keep unsent work across dialog changes without saving personal data to disk.
+// Keep unsent work through navigation, without writing personal details to storage.
 const drafts = new Map<string, Draft>()
 const endpoint = import.meta.env.VITE_INQUIRY_ENDPOINT?.trim()
-const servicePrompts: Record<string, string> = {
-  'Tenant Representation': 'What type of space do you need, where, and by when?',
-  'Landlord Representation': 'Tell Mike about your building, available space, and ideal tenant.',
-  'Investment Sales': 'What are you hoping to buy or sell, and in which market?',
-  'Property Management': 'Which property needs management and what would you like help with?',
+const bookingURL = import.meta.env.VITE_BOOKING_URL?.trim()
+const options = { question: 'Email', callback: 'Callback', tour: 'Tour' }
+const requests = { question: 'Property inquiry', callback: 'Callback request', tour: 'Tour request' }
+const prompts: Record<string, string> = {
+  'Tenant Representation': 'Where do you want to open, and how much space do you need?',
+  'Landlord Representation': 'Tell Mike about your property and your ideal tenant.',
+  'Investment Sales': 'What are you looking to buy or sell?',
+  'Property Management': 'What do you need help managing?',
 }
 
 function today() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Los_Angeles' }).format(new Date())
 }
 
-function details(subject: string) {
-  if (subject.startsWith('Saved properties: ')) {
-    const choices = subject.slice('Saved properties: '.length)
-    return {
-      tour: false,
-      sample: undefined,
-      title: 'Your saved properties',
-      topic: choices,
-      message: demoListings
-        ? 'I’m looking for properties similar to these examples. Could you let me know what’s available?'
-        : 'Could you confirm availability and tell me more about these properties?',
-      emailSubject: 'Saved properties — ' + choices,
-    }
-  }
-  const tour = /^(tour:|request a tour\b)/i.test(subject)
-  const name = tour ? subject.replace(/^(tour:|request a tour:?)/i, '').trim() : subject
-  const listing = listings.find((item) => item.name === name)
-  const sample = demoListings && listing
-  const title = tour
-    ? sample
-      ? 'Tour similar properties'
-      : 'Request a tour'
-    : sample
-      ? 'Find a similar property'
-      : 'Get in touch'
-  const topic = sample ? `Properties like ${name}` : name || 'Commercial real estate'
-  const request = tour ? 'I’d like to tour' : 'I’m interested in'
-  const message = sample
-    ? `${request} available properties in ${listing.city} similar to ${name} (${listing.size}).`
-    : listing
-      ? `${request} ${name}.`
-      : ''
-  return { tour, sample, title, topic, message, emailSubject: tour ? 'Tour request — ' + topic : topic }
-}
-
 export function Inquiry({ subject, back, close }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const controller = useRef<AbortController | null>(null)
-  const { tour, sample, title, topic, message, emailSubject } = details(subject)
+  const topic = subject.replace(/^(call:|tour:|request a tour\b:?)/i, '').trim()
   const [draft, setDraft] = useState<Draft>(
     () =>
       drafts.get(subject) ?? {
         name: '',
+        phone: '',
         email: '',
-        message,
+        message: '',
         day: '',
         time: 'Flexible',
+        kind: /^call:/i.test(subject)
+          ? 'callback'
+          : /^(tour:|request a tour\b)/i.test(subject)
+            ? 'tour'
+            : 'question',
       },
   )
   const [status, setStatus] = useState<Status>('idle')
   const [copy, setCopy] = useState<'ready' | 'copied' | 'manual'>('ready')
+  const { kind } = draft
+  const scheduled = kind !== 'question'
+  const callback = kind === 'callback'
   const sending = status === 'sending'
-  const when = tour ? `\n\nPreferred tour date: ${draft.day}\nTime (Pacific): ${draft.time}` : ''
-  const body = `Hi Mike,\n\n${draft.message.trim()}${when}\n\n${draft.name.trim()}\n${draft.email.trim()}`
+  const title = callback ? 'Request a callback' : scheduled ? 'Request a tour' : 'Ask Mike a question'
+  const emailSubject = [requests[kind], topic].filter(Boolean).join(' — ').slice(0, 180)
+  const details = topic ? 'Regarding ' + topic + '\n\n' : ''
+  const message =
+    details +
+    (draft.message.trim() || (callback ? 'Please call me.' : 'I’d like to arrange a property tour.'))
+  const when = scheduled
+    ? '\n\nPreferred ' +
+      (callback ? 'call' : 'tour') +
+      ' date: ' +
+      draft.day +
+      '\nPacific time: ' +
+      draft.time
+    : ''
+  const signOff = [draft.name, draft.phone, draft.email]
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join('\n')
+  const body = 'Hi Mike,\n\n' + message + when + '\n\n' + signOff
   const email = 'mailto:' + company.email + '?subject=' + encodeURIComponent(emailSubject)
   const mailto = email + '&body=' + encodeURIComponent(body)
 
@@ -87,8 +90,12 @@ export function Inquiry({ subject, back, close }: Props) {
     }
   }, [])
 
-  function update(key: keyof Draft, value: string) {
-    const next = { ...draft, [key]: value }
+  function update(values: Partial<Draft>) {
+    if (values.kind)
+      dialog.current
+        ?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input,textarea')
+        .forEach((el) => el.setCustomValidity(''))
+    const next = { ...draft, ...values }
     drafts.set(subject, next)
     setDraft(next)
     setStatus('idle')
@@ -99,8 +106,19 @@ export function Inquiry({ subject, back, close }: Props) {
     event.preventDefault()
     const form = event.currentTarget
     if (sending || new FormData(form).get('companyWebsite')) return
-    for (const field of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')) {
-      field.setCustomValidity(field.value.trim() ? '' : 'Please fill out this field.')
+    const phone = draft.phone.trim()
+    const number = phone.replace(/\D/g, '')
+    const invalid = phone && (!/^\+?[\d ().-]+$/.test(phone) || number.length < 10 || number.length > 15)
+    for (const field of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      'input,textarea',
+    )) {
+      field.setCustomValidity(
+        field.required && !field.value.trim()
+          ? 'Please fill out this field.'
+          : field.name === 'phone' && invalid
+            ? 'Enter a phone number including the area code.'
+            : '',
+      )
       if (!field.reportValidity()) return
     }
     if (!endpoint) {
@@ -117,12 +135,14 @@ export function Inquiry({ subject, back, close }: Props) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
+          kind,
           name: draft.name.trim(),
           email: draft.email.trim(),
+          phone,
           subject: emailSubject,
-          message: draft.message.trim(),
+          message,
           companyWebsite: '',
-          ...(tour && {
+          ...(scheduled && {
             preferredDate: draft.day,
             preferredTime: draft.time,
             timeZone: 'America/Los_Angeles',
@@ -131,7 +151,6 @@ export function Inquiry({ subject, back, close }: Props) {
         redirect: 'error',
         signal: request.signal,
       })
-      // Require explicit acknowledgement so a site fallback page cannot mimic a delivery.
       if (!response.ok || (await response.json()).ok !== true) throw new Error('Unconfirmed')
       drafts.delete(subject)
       setStatus('sent')
@@ -156,7 +175,7 @@ export function Inquiry({ subject, back, close }: Props) {
     <dialog
       ref={dialog}
       className="inquiry"
-      aria-labelledby="inquiry-title"
+      aria-labelledby="inq-heading"
       onCancel={(e) => {
         e.preventDefault()
         close()
@@ -169,34 +188,62 @@ export function Inquiry({ subject, back, close }: Props) {
         <div className="inq-top">
           {back ? (
             <button type="button" onClick={back}>
-              <ArrowLeft size={16} /> Back to listing
+              <ArrowLeft size={17} />
+              Back
             </button>
           ) : (
-            <span className="eyebrow">Brodovsky CRE</span>
+            <span>Mike Brodovsky</span>
           )}
           <button type="button" onClick={close} aria-label="Close inquiry">
-            <X size={21} />
+            <X size={23} />
           </button>
         </div>
-        <h2 id="inquiry-title">{status === 'sent' ? 'Request received' : title}</h2>
+        <h2 id="inq-heading">{status === 'sent' ? 'Request sent' : title}</h2>
+        <div className="inq-contact">
+          <a href={company.call}>
+            <Phone size={16} />
+            {company.phone}
+          </a>
+          <a href={email}>
+            <Mail size={17} />
+            {company.email}
+          </a>
+          {!endpoint && (
+            <a className="inq-online" href={company.online} target="_blank" rel="noreferrer">
+              916CRE web form
+            </a>
+          )}
+        </div>
         {status === 'sent' ? (
           <div className="inq-receipt" role="status">
             <p>
-              Thanks, {draft.name}. Mike can reply at {draft.email}.
-              {tour && ' Your tour time still needs confirmation.'}
+              Thanks, {draft.name}. Mike can reach you at {callback ? draft.phone : draft.email}.
+              {scheduled ? ' Please wait for Mike to confirm your preferred time.' : ''}
             </p>
-            <button className="primary" onClick={close}>
+            <button className="inq-submit" onClick={close}>
               Done <Check size={18} />
             </button>
           </div>
         ) : (
           <>
-            {sample ? (
-              <p className="inq-context">
-                {sample.name} is a sample listing. Ask Mike about available alternatives.
-              </p>
-            ) : (
-              subject && <p className="inq-context">{topic}</p>
+            <div role="group" aria-label="Request type" className="inq-tabs">
+              {(Object.keys(options) as RequestType[]).map((type) => (
+                <button
+                  type="button"
+                  key={type}
+                  disabled={sending}
+                  aria-pressed={kind === type}
+                  onClick={() => update({ kind: type })}
+                >
+                  {options[type]}
+                </button>
+              ))}
+            </div>
+            {topic && <p className="inq-topic">{topic}</p>}
+            {scheduled && bookingURL?.startsWith('https://') && (
+              <a className="inq-book" href={bookingURL} target="_blank" rel="noopener noreferrer">
+                View available times
+              </a>
             )}
             <form
               onSubmit={submit}
@@ -210,7 +257,7 @@ export function Inquiry({ subject, back, close }: Props) {
               }}
             >
               <fieldset disabled={sending}>
-                <label>
+                <label className="inq-wide">
                   Your name
                   <input
                     required
@@ -218,32 +265,44 @@ export function Inquiry({ subject, back, close }: Props) {
                     autoComplete="name"
                     value={draft.name}
                     maxLength={100}
-                    onChange={(e) => update('name', e.target.value)}
+                    onChange={(e) => update({ name: e.target.value })}
                   />
                 </label>
                 <label>
-                  Email address
+                  Email {callback && <span>(optional)</span>}
                   <input
-                    required
                     type="email"
                     name="email"
                     autoComplete="email"
+                    required={!callback}
                     value={draft.email}
                     maxLength={254}
-                    onChange={(e) => update('email', e.target.value)}
+                    onChange={(e) => update({ email: e.target.value })}
                   />
                 </label>
-                {tour && (
+                <label>
+                  Phone {!callback && <span>(optional)</span>}
+                  <input
+                    type="tel"
+                    name="phone"
+                    autoComplete="tel"
+                    required={callback}
+                    value={draft.phone}
+                    maxLength={32}
+                    onChange={(e) => update({ phone: e.target.value })}
+                  />
+                </label>
+                {scheduled && (
                   <>
                     <label>
                       Preferred date
                       <input
                         required
                         type="date"
-                        name="day"
                         min={today()}
+                        name="day"
                         value={draft.day}
-                        onChange={(e) => update('day', e.target.value)}
+                        onChange={(e) => update({ day: e.target.value })}
                       />
                     </label>
                     <label>
@@ -251,25 +310,30 @@ export function Inquiry({ subject, back, close }: Props) {
                       <select
                         name="time"
                         value={draft.time}
-                        onChange={(e) => update('time', e.target.value)}
+                        onChange={(e) => update({ time: e.target.value })}
                       >
-                        {['Flexible', '9 am – noon', 'Noon – 3 pm', '3 pm – 5 pm'].map((time) => (
-                          <option key={time}>{time}</option>
+                        {['Flexible', '9 am – noon', 'Noon – 3 pm', '3 pm – 5 pm'].map((slot) => (
+                          <option key={slot}>{slot}</option>
                         ))}
                       </select>
                     </label>
                   </>
                 )}
                 <label className="inq-wide">
-                  Message
+                  Message {scheduled && <span>(optional)</span>}
                   <textarea
-                    required
+                    required={!scheduled}
                     name="message"
-                    rows={3}
+                    rows={scheduled ? 2 : 3}
                     value={draft.message}
-                    placeholder={servicePrompts[subject] || 'What can Mike help you with?'}
                     maxLength={900}
-                    onChange={(e) => update('message', e.target.value)}
+                    placeholder={
+                      prompts[topic] ||
+                      (kind === 'tour'
+                        ? 'Which property or area would you like to see?'
+                        : 'How can Mike help?')
+                    }
+                    onChange={(e) => update({ message: e.target.value })}
                   />
                 </label>
                 <input
@@ -279,62 +343,58 @@ export function Inquiry({ subject, back, close }: Props) {
                   tabIndex={-1}
                   autoComplete="off"
                 />
-                <button type="submit" className="primary inq-wide">
-                  {sending ? 'Sending…' : endpoint ? 'Send inquiry' : 'Open email draft'}
-                  <ArrowUpRight size={18} />
+                <button type="submit" className="inq-submit inq-wide">
+                  {sending
+                    ? 'Sending…'
+                    : !endpoint
+                      ? 'Open email draft'
+                      : scheduled
+                        ? 'Send request'
+                        : 'Send message'}
                 </button>
               </fieldset>
               <div className="inq-help" role="status">
                 {status === 'error' ? (
                   <p>
-                    Delivery couldn’t be confirmed. <a href={mailto}>Open an email draft</a> or copy your
-                    message.
+                    Delivery couldn’t be confirmed. <a href={mailto}>Open an email draft</a> or call
+                    Mike.
                   </p>
                 ) : (
                   !endpoint && (
                     <p>
                       {status === 'draft'
-                        ? 'Send from your email app. If it didn’t open, copy your message below.'
-                        : 'You’ll review and send this in your email app.'}
+                        ? 'Send the draft in your email app. If it didn’t open, copy your message below.'
+                        : 'Review and send the draft in your email app.'}
                     </p>
                   )
                 )}
+                {scheduled && <p>Mike will need to confirm the time.</p>}
                 {['draft', 'error'].includes(status) && (
                   <button type="button" onClick={copyMessage}>
                     {copy === 'copied' ? (
                       <>
-                        <Check size={15} /> Message copied
+                        <Check size={16} /> Message copied
                       </>
                     ) : (
                       <>
-                        <Copy size={15} /> Copy message
+                        <Copy size={16} /> Copy message
                       </>
                     )}
                   </button>
                 )}
                 {copy === 'manual' && (
                   <textarea
+                    aria-label="Select and copy your message"
                     readOnly
                     rows={4}
-                    aria-label="Select and copy your message"
-                    onFocus={(e) => e.target.select()}
                     value={body}
+                    onFocus={(e) => e.target.select()}
                   />
                 )}
               </div>
             </form>
           </>
         )}
-        <div className="inq-direct">
-          <a href={company.call}>
-            <Phone size={16} />
-            {company.phone}
-          </a>
-          <a href={email}>
-            <Mail size={17} />
-            {company.email}
-          </a>
-        </div>
       </div>
     </dialog>
   )

@@ -1,114 +1,343 @@
 [
   {
-    "id": "juniper-row-offices",
-    "name": "Juniper Row Offices",
-    "deal": "For Lease",
+    "id": "the-orleans",
+    "name": "The Orleans",
+    "address": "1024 2nd Street",
     "city": "Sacramento",
-    "type": "Office",
-    "size": "850 SF",
-    "price": 1650,
-    "photo": "./photos/juniper.webp",
-    "alt": "Tree-lined street beside a Sacramento office building",
-    "description": "A compact office for a small team or solo practice in Sacramento. For a client-facing business, the first thing to check is the route from parking to the suite.",
-    "thumbnail": "./photos/juniper-sm.webp",
-    "questions": [
-      "How many enclosed rooms does the suite have?",
-      "Which utilities and building services are included?",
-      "Is there visitor parking and after-hours access?"
-    ],
+    "zip": "95814",
+    "deal": "For Sale",
+    "type": "Mixed use",
+    "size": "45,000 SF",
+    "price": "$8,350,000",
+    "available": "For sale · 100% average occupancy",
+    "description": "On Second Street in Old Sacramento, The Orleans has 24 loft apartments above a ground-floor restaurant. Eight of the lofts span two floors. Several homes have private outdoor space.",
+    "specs": {
+      "Residential units": "24 lofts",
+      "Listed cap rate": "5.45%",
+      "Parking": "Secured underground spaces",
+      "Year built": "2008",
+      "Zoning": "C-3"
+    },
+    "photo": "./photos/the-orleans.webp",
+    "thumbnail": "./photos/the-orleans-sm.webp",
+    "alt": "The Orleans on Second Street in Old Sacramento",
     "gallery": [
       {
-        "alt": "Open workspace",
-        "src": "./photos/office-a.webp"
+        "src": "./photos/orleans-terrace.webp",
+        "alt": "View from a rooftop terrace"
       },
       {
-        "alt": "Private office",
-        "src": "./photos/office-b.webp"
+        "src": "./photos/orleans-lobby.webp",
+        "alt": "The lobby at The Orleans"
       }
-    ]
+    ],
+    "plans": [],
+    "brochures": [],
+    "source": "https://www.loopnet.com/Listing/1024-2nd-St-Sacramento-CA/40741798/",
+    "updated": "2026-12-16"
   },
   {
-    "id": "orchard-bend-retail-plaza",
-    "name": "Orchard Bend Retail Plaza",
+    "id": "2339-fair-oaks",
+    "name": "2339 Fair Oaks Blvd",
+    "address": "2339 Fair Oaks Blvd, Suite F",
+    "city": "Sacramento",
+    "zip": "95825",
     "deal": "For Lease",
-    "city": "Roseville",
     "type": "Retail",
-    "size": "1,600 SF",
-    "price": 3200,
-    "photo": "./photos/orchard.webp",
-    "alt": "Corner storefronts at a Northern California shopping plaza",
-    "description": "A neighborhood retail space in Roseville. Before signing a lease, walk the approach from the parking lot and check how visible the storefront is from the street.",
-    "thumbnail": "./photos/orchard-sm.webp",
-    "questions": [
-      "Does the lease allow your intended use?",
-      "What storefront signage is permitted?",
-      "Who covers improvements and common area charges?"
-    ],
+    "size": "3,020 SF",
+    "price": "$2.50/SF/month",
+    "available": "Suite F listed as available now",
+    "description": "Suite F is a ground-floor shell at Fair Oaks Boulevard and Howe Avenue. The leasing plan shows an option for a private patio. Mikuni and Mendocino Farms are in the same center.",
+    "specs": {
+      "Annual base rent": "$30/SF · Triple net",
+      "Monthly base rent": "$7,550 plus expenses",
+      "Common area charges": "$0.83/SF/month listed",
+      "Term": "5–10 years on LoopNet. Broker flyer says negotiable.",
+      "Parking": "Shared on site",
+      "Condition": "Shell with exposed ceilings"
+    },
+    "photo": "./photos/2339-fair-oaks.webp",
+    "thumbnail": "./photos/2339-fair-oaks-sm.webp",
+    "alt": "Storefronts at Fair Oaks Boulevard and Howe Avenue",
     "gallery": [
       {
-        "alt": "Display space",
-        "src": "./photos/retail-a.webp"
+        "src": "./photos/mikuni.webp",
+        "alt": "Mikuni at the shopping center"
       },
       {
-        "alt": "Shop interior",
-        "src": "./photos/retail-b.webp"
+        "src": "./photos/mendocino.webp",
+        "alt": "Mendocino Farms at the center"
+      },
+      {
+        "src": "./photos/fair-oaks-aerial.webp",
+        "alt": "Aerial view of nearby businesses"
       }
-    ]
+    ],
+    "plans": [
+      {
+        "url": "./plans/fair-oaks-f.webp",
+        "label": "Suite F and patio option"
+      }
+    ],
+    "brochures": [
+      {
+        "url": "./brochures/2339-fair-oaks.pdf",
+        "label": "Leasing brochure"
+      }
+    ],
+    "source": "https://www.loopnet.com/Listing/2339-Fair-Oaks-Blvd-Sacramento-CA/38582566/",
+    "updated": "2026-12-09"
   },
   {
-    "id": "copper-finch-warehouse",
-    "name": "Copper Finch Warehouse",
-    "deal": "For Sale",
-    "city": "Rocklin",
-    "type": "Industrial",
-    "size": "12,000 SF",
-    "price": 2400000,
-    "photo": "./photos/copper.webp",
-    "alt": "Modern industrial building with a white metal exterior",
-    "description": "A Rocklin warehouse for a business considering ownership. Start with the largest truck and the tallest rack you use to narrow down suitable buildings.",
-    "thumbnail": "./photos/copper-sm.webp",
-    "questions": [
-      "What is the clear height under the lowest beam?",
-      "How many loading docks and grade-level doors are there?",
-      "What electrical capacity is available?"
-    ],
+    "id": "600-broadway",
+    "name": "600 Broadway",
+    "address": "600 Broadway, Suite C",
+    "city": "Sacramento",
+    "zip": "95818",
+    "deal": "For Lease",
+    "type": "Industrial / Flex",
+    "size": "5,800 SF",
+    "price": "$1.35/SF/month",
+    "available": "Available in 90 days per listing",
+    "description": "Suite C combines about 2,000 SF of finished offices with 3,800 SF of warehouse space. The warehouse has a grade-level roll-up door and 12-foot ceilings. Both areas are climate controlled.",
+    "specs": {
+      "Annual base rent": "$16.20/SF · Triple net",
+      "Monthly base rent": "$7,830 plus expenses",
+      "Term": "1–10 years",
+      "Parking": "On site · 30 spaces listed",
+      "Zoning": "M-1",
+      "Facilities": "Four private restrooms and two showers"
+    },
+    "photo": "./photos/600-broadway.webp",
+    "thumbnail": "./photos/600-broadway-sm.webp",
+    "alt": "The industrial suites at 600 Broadway",
     "gallery": [
       {
-        "alt": "Warehouse interior",
-        "src": "./photos/industrial-a.webp"
+        "src": "./photos/broadway-office.webp",
+        "alt": "Finished reception area in Suite C"
       },
       {
-        "alt": "Loading area",
-        "src": "./photos/industrial-b.webp"
+        "src": "./photos/broadway-unit.webp",
+        "alt": "Interior of the Broadway warehouse"
+      },
+      {
+        "src": "./photos/broadway-front.webp",
+        "alt": "Broadway frontage and parking"
       }
-    ]
+    ],
+    "plans": [
+      {
+        "url": "./plans/broadway.webp",
+        "label": "Suite C office and warehouse"
+      }
+    ],
+    "brochures": [
+      {
+        "url": "./brochures/600-broadway.pdf",
+        "label": "Leasing brochure"
+      }
+    ],
+    "source": "https://www.loopnet.com/Listing/600-Broadway-Sacramento-CA/20271048/",
+    "updated": "2026-12-28"
   },
   {
-    "id": "meadowline-commercial-lot",
-    "name": "Meadowline Commercial Lot",
+    "id": "1931-j-st",
+    "name": "1931 J Street",
+    "address": "1931 J Street",
+    "city": "Sacramento",
+    "zip": "95811",
     "deal": "For Sale",
-    "city": "Elk Grove",
-    "type": "Land",
-    "size": "1.8 acres",
-    "price": 795000,
-    "photo": "./photos/land.webp",
-    "alt": "Aerial view of open land near a suburban neighborhood",
-    "description": "A commercial land example in Elk Grove. Gross acreage is only the starting point. Setbacks, access and utility easements can change the buildable area.",
-    "thumbnail": "./photos/land-sm.webp",
-    "questions": [
-      "Which uses does the zoning allow?",
-      "Where are the nearest utility connections?",
-      "How much frontage and road access is available?"
-    ],
+    "type": "Office",
+    "size": "12,640 SF",
+    "price": "$2,500,000",
+    "available": "For sale · 100% leased",
+    "description": "This two-story Midtown building has 6,320 SF per floor. The property has a dedicated parking lot and an elevator. The listing reports renovations in 2022.",
+    "specs": {
+      "Price per SF": "$197.78",
+      "Listed cap rate": "7.19%",
+      "Parking": "7 spaces",
+      "Year built": "1910",
+      "Zoning": "C-2 general commercial",
+      "Lot size": "9,583 SF"
+    },
+    "photo": "./photos/1931-j-st.webp",
+    "thumbnail": "./photos/1931-j-st-sm.webp",
+    "alt": "Corner storefront and mural at 1931 J Street in Midtown Sacramento",
+    "gallery": [],
+    "plans": [],
+    "brochures": [],
+    "source": "https://www.loopnet.com/Listing/1931-J-St-Sacramento-CA/42385968/",
+    "updated": "2026-12-28"
+  },
+  {
+    "id": "river-park",
+    "name": "River Park Shopping Center",
+    "address": "5485–5495 Carlson Drive",
+    "city": "Sacramento",
+    "zip": "95819",
+    "deal": "For Lease",
+    "type": "Retail / Medical",
+    "size": "950–16,250 SF",
+    "price": "Rates vary by suite",
+    "available": "Office and anchor space listed now · Suite A in 30 days",
+    "description": "Near Sacramento State, River Park has former dental and salon suites alongside retail space. The former dental office has three treatment rooms with sinks.",
+    "specs": {
+      "Office / medical": "950–1,250 SF · Ask for rates",
+      "Anchor retail space": "12,500 SF · Ask for rates",
+      "Retail Suite A": "2,500 SF · $2/SF/month plus triple net expenses",
+      "Term": "Negotiable",
+      "Parking": "120 spaces at the center"
+    },
+    "photo": "./photos/river-park.webp",
+    "thumbnail": "./photos/river-park-sm.webp",
+    "alt": "River Park Shopping Center along Carlson Drive",
     "gallery": [
       {
-        "alt": "Central Valley fields",
-        "src": "./photos/land-a.webp"
+        "src": "./photos/river-courtyard.webp",
+        "alt": "Courtyard office frontage"
       },
       {
-        "alt": "Elk Grove at sunrise",
-        "src": "./photos/land-b.webp"
+        "src": "./photos/river-interior.webp",
+        "alt": "Retail space with exposed brick"
+      },
+      {
+        "src": "./photos/river-retail.webp",
+        "alt": "Interior of Suite A"
       }
-    ]
+    ],
+    "plans": [
+      {
+        "url": "./plans/dental.webp",
+        "label": "Former dental office"
+      },
+      {
+        "url": "./plans/salon.webp",
+        "label": "Former salon"
+      },
+      {
+        "url": "./plans/river-a.webp",
+        "label": "Retail Suite A"
+      }
+    ],
+    "brochures": [
+      {
+        "url": "./brochures/river-offices.pdf",
+        "label": "Office and salon brochure"
+      },
+      {
+        "url": "./brochures/river-retail.pdf",
+        "label": "Retail brochure"
+      }
+    ],
+    "source": "https://www.loopnet.com/Listing/5485-5495-Carlson-Dr-Sacramento-CA/34034166/",
+    "updated": "2026-12-09"
+  },
+  {
+    "id": "teal-park",
+    "name": "Teal Park Office Center",
+    "address": "5441 Fair Oaks Blvd",
+    "city": "Carmichael",
+    "zip": "95608",
+    "deal": "For Lease",
+    "type": "Office",
+    "size": "250–3,200 SF",
+    "price": "$1.75/SF/month",
+    "available": "Suites C and G listed as available now",
+    "description": "Lease a private office or a full suite in Carmichael. Suite G includes a conference room and a breakroom. Suite C has a full-service lease option.",
+    "specs": {
+      "Suite C": "1,100 SF · Full service",
+      "Private office in C": "Approx. 250 SF · $750/month",
+      "Suite G": "2,100 SF · Confirm expenses",
+      "Annual suite rate": "$21/SF",
+      "Term": "Negotiable",
+      "Parking": "45 surface spaces"
+    },
+    "photo": "./photos/teal-park.webp",
+    "thumbnail": "./photos/teal-park-sm.webp",
+    "alt": "Teal Park Office Center in Carmichael",
+    "gallery": [
+      {
+        "src": "./photos/teal-office.webp",
+        "alt": "Bay windows in an office at Teal Park"
+      },
+      {
+        "src": "./photos/teal-room.webp",
+        "alt": "Private office at Teal Park"
+      }
+    ],
+    "plans": [
+      {
+        "url": "./plans/teal-c.webp",
+        "label": "Suite C"
+      },
+      {
+        "url": "./plans/teal-g.webp",
+        "label": "Suite G"
+      }
+    ],
+    "brochures": [
+      {
+        "url": "./brochures/teal-park.pdf",
+        "label": "Leasing brochure"
+      }
+    ],
+    "source": "https://www.loopnet.com/Listing/5441-Fair-Oaks-Blvd-Carmichael-CA/17014596/",
+    "updated": "2026-12-09"
+  },
+  {
+    "id": "porter-building",
+    "name": "Porter Building",
+    "address": "501–511 Main Street",
+    "city": "Woodland",
+    "zip": "95695",
+    "deal": "For Lease",
+    "type": "Office / Retail",
+    "size": "150–10,600 SF",
+    "price": "Rate on request",
+    "available": "First and third floors listed as available now",
+    "description": "The Porter Building occupies a corner in Woodland’s Downtown Historic District. First-floor spaces have College Street frontage. An elevator serves the offices upstairs.",
+    "specs": {
+      "First floor": "150–1,500 SF · Modified gross",
+      "Third floor": "200–9,100 SF · Offices",
+      "Term": "Negotiable",
+      "Parking": "Ask Mike about parking options",
+      "Building size": "38,200 SF",
+      "Renovated": "2009"
+    },
+    "photo": "./photos/porter-building.webp",
+    "thumbnail": "./photos/porter-building-sm.webp",
+    "alt": "Historic Porter Building in downtown Woodland",
+    "gallery": [
+      {
+        "src": "./photos/porter-entrance.webp",
+        "alt": "Carved arch over the Main Street entrance"
+      },
+      {
+        "src": "./photos/porter-stairs.webp",
+        "alt": "Interior stairway"
+      },
+      {
+        "src": "./photos/porter-floor.webp",
+        "alt": "Interior office with exposed brick"
+      }
+    ],
+    "plans": [
+      {
+        "url": "./plans/porter-first.webp",
+        "label": "First floor"
+      },
+      {
+        "url": "./plans/porter-third.webp",
+        "label": "Third floor"
+      }
+    ],
+    "brochures": [
+      {
+        "url": "./brochures/porter-building.pdf",
+        "label": "Leasing brochure"
+      }
+    ],
+    "source": "https://www.loopnet.com/Listing/501-511-Main-St-Woodland-CA/29270783/",
+    "updated": "2026-12-16"
   }
 ]

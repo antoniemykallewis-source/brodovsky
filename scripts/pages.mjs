@@ -11,7 +11,7 @@ if (existsSync('docs')) {
   for (const file of readdirSync('docs')) {
     if (
       file.endsWith('.html') &&
-      readFileSync('docs/' + file, 'utf8').includes('<!-- listing -->') &&
+      /<!-- (listing|service) -->/.test(readFileSync('docs/' + file, 'utf8')) &&
       !existsSync('dist/' + file)
     )
       unlinkSync('docs/' + file)
@@ -19,3 +19,5 @@ if (existsSync('docs')) {
 }
 cpSync('dist', 'docs', { recursive: true })
 writeFileSync('docs/.nojekyll', '')
+// Pages is currently served from the repository root. Custom hosts use dist/ directly.
+for (const file of ['404.html', 'sitemap.xml', 'robots.txt']) cpSync('dist/' + file, file)

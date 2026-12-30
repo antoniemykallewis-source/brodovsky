@@ -1,19 +1,38 @@
 import { useState, useEffect, useRef } from 'react'
-import { ArrowUpRight, ArrowDown, ArrowUp, ChevronDown, Menu, X, Play, Plus, MapPin } from 'lucide-react'
-import { company, services, trackRecord, testimonials } from './content'
-
+import {
+  Phone,
+  ChevronDown,
+  ArrowRight,
+  ArrowLeft,
+  Menu,
+  X,
+  KeyRound,
+  Store,
+  Warehouse,
+  ClipboardCheck,
+  CalendarDays,
+  MapPin,
+  Mail,
+} from 'lucide-react'
+import {
+  company,
+  services,
+  reviews,
+  serviceLink,
+  listings,
+  detailLink,
+  type Service,
+  type Listing,
+} from './content'
 export type Contact = (subject?: string) => void
-function Brand({ detail }: { detail: boolean }) {
+
+export function Brand() {
   return (
-    <a
-      href={detail ? './' : '#home'}
-      className="brand"
-      aria-label="Brodovsky Commercial Real Estate home"
-    >
-      <svg viewBox="6 4 39 44" aria-hidden="true">
+    <a href="./" className="brand" aria-label="Brodovsky Commercial Real Estate home">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
         <path
           fill="currentColor"
-          d="M7 15 25 5v8L14 19v21l-7-4zm11 6 7-4v30l-7-4zm10-16 16 9v10l-4 2 4 2v10l-16 9v-8l9-5v-5l-9 5v-8l9-5v-3l-9-5z"
+          d="M3 12 23 1v9L11 17v25l-8-4zm12 8 8-5v32l-8-4zm12-19 18 10v11l-4 2 4 2v11L27 47V37l10-5v-5l-10 5v-9l10-6v-1L27 10z"
         />
       </svg>
       <span>
@@ -22,51 +41,46 @@ function Brand({ detail }: { detail: boolean }) {
     </a>
   )
 }
+function Call() {
+  return (
+    <a className="phone" href={company.call}>
+      <Phone size={18} aria-hidden="true" />
+      {company.phone}
+    </a>
+  )
+}
 
-export function Header({
-  contact,
-  detail,
-  select,
-}: {
-  contact: Contact
-  detail: boolean
-  select: (id: string) => void
-}) {
-  const [scrolled, scroll] = useState(false)
-  const [mobile, setMobile] = useState(false)
-  const [expanded, expand] = useState(false)
-  const el = useRef<HTMLElement>(null)
-  const menu = useRef<HTMLButtonElement>(null)
-  const nav = useRef<HTMLElement>(null)
-  const disclosure = useRef<HTMLButtonElement>(null)
-  const dismiss = () => {
+export function Header({ contact, home }: { contact: Contact; home: boolean }) {
+  const [mobile, setMobile] = useState(false),
+    [expanded, expand] = useState(false)
+  const el = useRef<HTMLElement>(null),
+    menu = useRef<HTMLButtonElement>(null),
+    disclosure = useRef<HTMLButtonElement>(null),
+    nav = useRef<HTMLElement>(null)
+  function dismiss() {
     setMobile(false)
     expand(false)
   }
   useEffect(() => {
-    function track() {
-      scroll(window.scrollY > 40)
-    }
     function outside(e: Event) {
       if (!el.current?.contains(e.target as Node)) dismiss()
     }
-    track()
-    window.addEventListener('scroll', track, { passive: true })
     document.addEventListener('pointerdown', outside)
     document.addEventListener('focusin', outside)
+    window.addEventListener('pageshow', dismiss)
     return () => {
-      window.removeEventListener('scroll', track)
       document.removeEventListener('pointerdown', outside)
       document.removeEventListener('focusin', outside)
+      window.removeEventListener('pageshow', dismiss)
     }
   }, [])
   useEffect(() => {
     if (mobile) nav.current?.querySelector('a')?.focus()
   }, [mobile])
-  const prefix = detail ? './' : ''
+  const prefix = home ? '' : './'
   return (
     <header
-      className={'topbar ' + (scrolled || mobile || detail ? 'light ' : '') + (mobile ? 'expanded' : '')}
+      className={'topbar' + (mobile ? ' expanded' : '')}
       ref={el}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest('a')) dismiss()
@@ -83,313 +97,289 @@ export function Header({
       }}
     >
       <div className="wrap top-inner">
-        <Brand detail={detail} />
-        <div className="rightnav">
-          <button
-            className="get-touch"
-            onClick={() => {
-              dismiss()
-              contact()
-            }}
-          >
-            Get in touch <ArrowUpRight size={17} />
-          </button>
-          <button
-            className="toggle"
-            ref={menu}
-            aria-expanded={mobile}
-            aria-controls="primary-nav"
-            aria-label={mobile ? 'Close menu' : 'Open menu'}
-            onClick={() => (mobile ? dismiss() : setMobile(true))}
-          >
-            {mobile ? <X /> : <Menu />}
-          </button>
-        </div>
-        <nav ref={nav} aria-label="Primary" id="primary-nav">
+        <Brand />
+        <button
+          type="button"
+          className="toggle"
+          ref={menu}
+          aria-expanded={mobile}
+          aria-controls="primary-nav"
+          aria-label={mobile ? 'Close menu' : 'Open menu'}
+          onClick={() => (mobile ? dismiss() : setMobile(true))}
+        >
+          {mobile ? <X /> : <Menu />}
+        </button>
+        <nav aria-label="Primary" id="primary-nav" ref={nav}>
           <a href={prefix + '#listings'}>Properties</a>
           <div className="service-nav">
-            <button aria-expanded={expanded} onClick={() => expand(!expanded)} ref={disclosure}>
-              Services <ChevronDown size={15} />
+            <button
+              type="button"
+              aria-expanded={expanded || mobile}
+              ref={disclosure}
+              onClick={() => expand(!expanded)}
+            >
+              Services <ChevronDown size={16} />
             </button>
-            {expanded && (
-              <div className="sub-nav">
-                {services.map((s) => (
-                  <a
-                    key={s.id}
-                    href={prefix + '#' + s.id}
-                    onClick={() => {
-                      select(s.id)
-                      if (!detail) document.getElementById('services')?.scrollIntoView()
-                    }}
-                  >
-                    {s.name}
-                    <ArrowUpRight size={15} />
-                  </a>
-                ))}
-              </div>
-            )}
+            <div className="sub-nav" hidden={!expanded && !mobile}>
+              {services.map((s) => (
+                <a key={s.id} href={serviceLink(s)}>
+                  {s.name}
+                </a>
+              ))}
+            </div>
           </div>
-          <a href={prefix + '#markets'}>Markets</a>
-          <a href={prefix + '#about'}>About</a>
+          <a href={prefix + '#about'}>About Mike</a>
+          <Call />
         </nav>
+        <div className="header-action">
+          <Call />
+          <button
+            className="primary"
+            onClick={() => {
+              dismiss()
+              contact('Call:')
+            }}
+          >
+            Request a call
+          </button>
+        </div>
       </div>
     </header>
   )
 }
 
-function Film({ close }: { close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const el = ref.current!
-    el.showModal()
-    return () => el.close()
-  }, [])
+export function Hero() {
   return (
-    <dialog
-      className="film"
-      aria-label="Sacramento in motion"
-      ref={ref}
-      onCancel={close}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close()
-      }}
-    >
-      <div>
-        <div className="film-title">
-          Sacramento, California
-          <button aria-label="Close film" onClick={close}>
-            <X />
-          </button>
-        </div>
-        <video
-          autoPlay
-          controls
-          playsInline
-          muted
-          preload="auto"
-          src="./sacramento.mp4"
-          aria-label="A silent flight over downtown Sacramento and Tower Bridge at dusk"
-        />
-        <p>Downtown Sacramento and Tower Bridge at dusk. Film by Stephen Leonardi.</p>
+    <section id="home" className="hero">
+      <div className="hero-photo">
+        <picture>
+          <source media="(max-width:760px)" srcSet="./photos/sacramento-sm.webp" />
+          <img
+            width="2010"
+            height="996"
+            src="./photos/sacramento.webp"
+            alt="Tower Bridge crosses the Sacramento River toward downtown Sacramento"
+          />
+        </picture>
       </div>
-    </dialog>
-  )
-}
-
-export function Hero({ contact }: { contact: Contact }) {
-  const [film, show] = useState(false)
-  return (
-    <section className="hero" id="home">
-      <picture>
-        <source media="(max-width:720px)" srcSet="./photos/tower-bridge-sm.webp" />
-        <img
-          src="./photos/tower-bridge.webp"
-          alt="The golden towers of Tower Bridge over the Sacramento River at sunset"
-        />
-      </picture>
-      <div className="wrap hero-content">
+      <div className="wrap hero-inner">
         <div className="hero-copy">
-          <div className="eyebrow">Commercial Real Estate</div>
           <h1>
-            Sacramento,
+            Buy, sell or lease
             <br />
-            <em>block by block.</em>
+            commercial space
+            <br />
+            in Sacramento.
           </h1>
-          <p>Independent brokerage since 2011, rooted in five generations of Sacramento real estate.</p>
           <div className="hero-actions">
             <a className="primary" href="#listings">
-              Explore properties <ArrowDown size={17} />
+              I need a space <ArrowRight size={19} />
             </a>
-            <button className="under" onClick={() => contact('Discuss my property')}>
-              Discuss a property <ArrowUpRight size={16} />
-            </button>
+            <a className="outline" href="./landlord-representation.html">
+              I own a property <ArrowRight size={19} />
+            </a>
           </div>
         </div>
-        <button
-          className="watch"
-          onClick={() => show(true)}
-          aria-label="Play Sacramento film, 20 seconds"
-        >
-          <span>
-            <Play size={15} fill="currentColor" />
-          </span>
-          <span>
-            Sacramento film <small>00:20</small>
-          </span>
-        </button>
       </div>
-      {film && <Film close={() => show(false)} />}
     </section>
   )
 }
 
-export function Services({
-  contact,
-  current,
-  select,
-}: {
-  contact: Contact
-  current: string
-  select: (id: string) => void
-}) {
-  const active = services.find((s) => s.id === current) ?? services[0]
+const icons = [KeyRound, Store, Warehouse, ClipboardCheck]
+export function Services() {
   return (
-    <section id="services" className="services">
-      <div className="wrap service-inner">
-        <div className="service-image">
-          <img key={active.id} loading="lazy" src={'./photos/' + active.image + '.webp'} alt="" />
-        </div>
-        <div className="service-list">
-          <div className="eyebrow">Brokerage services</div>
-          <h2>How we can help</h2>
-          {services.map((s) => (
-            <div key={s.id} className="service-row">
-              <button
-                className="service-name"
-                aria-expanded={s.id === current}
-                onClick={() => {
-                  const next = s.id === current ? '' : s.id
-                  select(next)
-                  history.replaceState(null, '', '#' + (next || 'services'))
-                }}
-              >
-                {s.name}
-                <Plus size={21} />
-              </button>
-              {s.id === current && (
-                <div className="service-body">
-                  <p>{s.text}</p>
-                  <button className="under" onClick={() => contact(s.name)}>
-                    {s.action}
-                    <ArrowUpRight size={17} />
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
+    <section className="services" id="services">
+      <div className="wrap">
+        <h2>Brokerage services</h2>
+        <div className="service-links">
+          {services.map((s, i) => {
+            const Icon = icons[i]
+            return (
+              <a href={serviceLink(s)} key={s.id}>
+                <Icon size={32} />
+                <h3>{s.name}</h3>
+                <p>{s.summary}</p>
+              </a>
+            )
+          })}
         </div>
       </div>
     </section>
+  )
+}
+
+export function ServicePage({ service, contact }: { service: Service; contact: Contact }) {
+  const example = listings.find((l) => l.id === service.example)
+  return (
+    <div className="wrap service-page">
+      <a href="./#services" className="back">
+        <ArrowLeft size={17} />
+        All services
+      </a>
+      <div className="service-top">
+        <div>
+          <h1>{service.name}</h1>
+          <p>{service.intro}</p>
+          <button className="primary" onClick={() => contact(service.name)}>
+            {service.action}
+          </button>
+        </div>
+        <img src={service.photo} alt={service.alt} />
+      </div>
+      <div className="service-info">
+        <article>
+          <h2>{service.title}</h2>
+          {service.sections.map(([h, p]) => (
+            <section key={h}>
+              <h3>{h}</h3>
+              <p>{p}</p>
+            </section>
+          ))}
+          {example && (
+            <a className="related" href={detailLink(example)}>
+              View {example.name} <ArrowRight size={18} />
+            </a>
+          )}
+        </article>
+        <aside>
+          <h3>Talk with Mike</h3>
+          <Call />
+          <button className="inline" onClick={() => contact('Call: ' + service.name)}>
+            Request a callback
+          </button>
+          <h3>Other services</h3>
+          {services
+            .filter((s) => s !== service)
+            .map((s) => (
+              <a key={s.id} href={serviceLink(s)}>
+                {s.name}
+              </a>
+            ))}
+        </aside>
+      </div>
+    </div>
   )
 }
 
 export function About({ contact }: { contact: Contact }) {
   return (
-    <>
-      {trackRecord.length > 0 && (
-        <section className="wrap achievements">
-          <h2>Selected transactions</h2>
-          {trackRecord.map((t) => (
-            <article key={t.property}>
-              <img src={t.image} loading="lazy" alt="" />
-              <div>
-                <div className="eyebrow">{t.role}</div>
-                <h3>{t.property}</h3>
-                <p>{t.outcome}</p>
-              </div>
-            </article>
-          ))}
-        </section>
-      )}
-      <section id="about">
-        <div className="wrap about-inner">
-          <div className="bio">
-            <div className="eyebrow">Meet the broker</div>
-            <h2>
-              Five generations
-              <br />
-              <em>in Sacramento.</em>
-            </h2>
-            <p>
-              Mike Brodovsky grew up in a Sacramento real estate family where deals were made over
-              handshakes and notes on napkins. In 2011, he opened his own commercial brokerage in the
-              city he still calls home.
-            </p>
-            <p>
-              Mike walks buildings with owners, checks repairs with vendors and gets to know how tenants
-              work before looking for their next space.
-            </p>
-            <button className="primary" onClick={() => contact()}>
-              Talk with Mike <ArrowUpRight size={18} />
-            </button>
-          </div>
-          <figure className="portrait">
-            <blockquote>
-              “I want to meet you and learn your objectives in hope of earning your trust.”
-            </blockquote>
-            <figcaption>
-              <img src="./photos/mike.webp" loading="lazy" alt="Mike Brodovsky" />
-              <span>
-                Mike Brodovsky<small>Founder &amp; Broker</small>
-                <small>CA DRE #{company.license}</small>
-              </span>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-      {testimonials.length > 0 && (
-        <section className="wrap clients">
-          <h2>From our clients</h2>
-          {testimonials.map((t) => (
-            <figure key={t.by}>
-              <blockquote>{t.quote}</blockquote>
-              <figcaption>{t.by}</figcaption>
-            </figure>
-          ))}
-        </section>
-      )}
-    </>
-  )
-}
-
-export function Footer({ contact, detail }: { contact: Contact; detail: boolean }) {
-  return (
-    <footer id="contact">
-      <div className="wrap">
-        <div className="outro">
-          <div>
-            <div className="eyebrow">Brodovsky Commercial Real Estate</div>
-            <h2>Let’s talk property.</h2>
-          </div>
-          <button className="primary" onClick={() => contact()}>
-            Get in touch <ArrowUpRight size={19} />
-          </button>
-        </div>
-        <div className="footer-main">
-          <Brand detail={detail} />
-          <div>
-            <a href={company.call}>{company.phone}</a>
-            <a href={'mailto:' + company.email}>{company.email}</a>
-          </div>
-          <a href={company.map} target="_blank" rel="noreferrer">
-            <MapPin size={16} />
-            3126 O Street
-            <br />
-            Sacramento, CA 95816
-          </a>
-          <a
-            className="up"
-            onClick={(event) => {
-              if (detail) {
-                event.preventDefault()
-                window.scrollTo({ top: 0 })
-                document.querySelector<HTMLElement>('.details h1')?.focus({ preventScroll: true })
-              }
-            }}
-            href={detail ? '#property' : '#home'}
-            aria-label="Back to top"
-          >
-            <ArrowUp size={20} />
-          </a>
-        </div>
-        <div className="legal">
-          <span>© {new Date().getFullYear()} Brodovsky CRE, Inc.</span>
-          <span>CA DRE #{company.license}</span>
-          <a target="_blank" rel="noreferrer" href="./credits.html">
-            Photography &amp; film
-          </a>
+    <section className="wrap about" id="about">
+      <div className="about-heading">
+        <img
+          className="portrait"
+          width="200"
+          height="200"
+          src="./photos/mike.webp"
+          alt="Mike Brodovsky"
+          loading="lazy"
+        />
+        <div>
+          <h2>Mike Brodovsky</h2>
+          <p>Owner &amp; broker · CA DRE #{company.license}</p>
+          <Call />
         </div>
       </div>
-    </footer>
+      <div className="story">
+        <blockquote>
+          “I come from a 5th generation Sacramento real estate family where deals were made on napkins
+          and handshakes.”
+        </blockquote>
+        <p>
+          Mike opened his brokerage in Sacramento in 2011. He studied business administration at CSU
+          Monterey Bay. His work has ranged from helping Flawless Boxing &amp; Fitness with studio leases
+          to{' '}
+          <a
+            href="https://images1.showcase.com/d2/x1e6KmtUU7dGV043GpGox1SdfxhQqUoltLVzzlpJgkM/document.pdf"
+            target="_blank"
+            rel="noreferrer"
+          >
+            marketing retail and warehouse space in Carmichael
+          </a>
+          .
+        </p>
+        <button className="primary" onClick={() => contact('Call:')}>
+          Request a call with Mike
+        </button>
+      </div>
+    </section>
+  )
+}
+export function Reviews() {
+  return (
+    <section className="reviews">
+      <div className="wrap">
+        <div className="review-title">
+          <h2>Client reviews</h2>
+          <a href={company.map} target="_blank" rel="noreferrer">
+            Brodovsky on Google
+          </a>
+        </div>
+        <div className="reviews-body">
+          {reviews.map((r) => (
+            <figure key={r.by}>
+              <blockquote>“{r.quote}”</blockquote>
+              <figcaption>
+                {r.by}
+                {r.note && <span>{r.note}</span>}
+                <a href={company.reviews} rel="noreferrer" target="_blank">
+                  Google review · {r.date}
+                </a>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+export function Footer({ contact, item }: { contact: Contact; item?: Listing }) {
+  return (
+    <>
+      <footer id="contact">
+        <div className="wrap">
+          <div className="footer-top">
+            <div>
+              <Brand />
+              <p>CA DRE #{company.license}</p>
+            </div>
+            <div>
+              <Call />
+              <a href={'mailto:' + company.email}>
+                <Mail size={18} />
+                {company.email}
+              </a>
+              <a href={company.online} target="_blank" rel="noreferrer">
+                Online contact form
+              </a>
+            </div>
+            <a href={company.map} target="_blank" rel="noreferrer">
+              <MapPin size={19} />
+              <span>
+                3126 O Street
+                <br />
+                Sacramento, CA 95816
+              </span>
+            </a>
+            <button className="outline" onClick={() => contact(item?.name)}>
+              Contact Mike
+            </button>
+          </div>
+          <div className="legal">
+            <span>© {new Date().getFullYear()} Brodovsky CRE, Inc.</span>
+            <a href="./credits.html">Sources and photography</a>
+          </div>
+        </div>
+      </footer>
+      <div className="dock">
+        <a href={company.call}>
+          <Phone size={17} />
+          Call Mike
+        </a>
+        <button className="primary" onClick={() => contact(item ? 'Tour: ' + item.name : 'Call:')}>
+          <CalendarDays size={17} />
+          {item ? 'Request a tour' : 'Request a call'}
+        </button>
+      </div>
+    </>
   )
 }

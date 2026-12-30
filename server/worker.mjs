@@ -4,6 +4,8 @@ const zone = 'America/Los_Angeles'
 const times = ['Flexible', '9 am – noon', 'Noon – 3 pm', '3 pm – 5 pm']
 const fields = new Set([
   'name',
+  'kind',
+  'phone',
   'email',
   'subject',
   'message',
@@ -26,20 +28,29 @@ function address(value) {
   return line(value, 254) && /^[a-z\d.!#$%&'*+/=?^_`{|}~-]+@[a-z\d-]+(?:\.[a-z\d-]+)+$/i.test(value)
 }
 
+function phone(value) {
+  if (!line(value, 32) || !/^\+?[\d ().-]+$/.test(value)) return false
+  const digits = value.replace(/\D/g, '').length
+  return digits >= 10 && digits <= 15
+}
+
 function valid(input) {
   if (!input || typeof input !== 'object' || Object.keys(input).some((key) => !fields.has(key)))
     return false
   if (
     input.companyWebsite !== '' ||
     !line(input.name, 100) ||
-    !address(input.email) ||
+    !['question', 'callback', 'tour'].includes(input.kind) ||
+    (input.kind === 'callback' ? !phone(input.phone) : !!input.phone && !phone(input.phone)) ||
+    ((input.kind !== 'callback' || input.email !== '') && !address(input.email)) ||
     !line(input.subject, 180)
   )
     return false
-  if (typeof input.message !== 'string' || !input.message.trim() || input.message.length > 900)
+  if (typeof input.message !== 'string' || !input.message.trim() || input.message.length > 1600)
     return false
   const { preferredDate: day, preferredTime, timeZone } = input
-  if (day === undefined && preferredTime === undefined && timeZone === undefined) return true
+  if (input.kind === 'question')
+    return day === undefined && preferredTime === undefined && timeZone === undefined
   if (
     timeZone !== zone ||
     !times.includes(preferredTime) ||
@@ -96,8 +107,14 @@ export async function handle(request, env, send = fetch) {
 
   const input = await readForm(request).catch(() => null)
   if (!valid(input)) return reply(400)
-  const tour = input.preferredDate
-    ? '\nRequested tour: ' + input.preferredDate + ', ' + input.preferredTime + ' (Pacific)'
+  const requested = input.preferredDate
+    ? '\nRequested ' +
+      (input.kind === 'callback' ? 'call' : 'tour') +
+      ': ' +
+      input.preferredDate +
+      ', ' +
+      input.preferredTime +
+      ' (Pacific)'
     : ''
   try {
     const response = await send('https://api.resend.com/emails', {
@@ -108,10 +125,16 @@ export async function handle(request, env, send = fetch) {
       body: JSON.stringify({
         from: env.INQUIRY_FROM,
         to: [env.INQUIRY_TO],
-        reply_to: input.email,
+        ...(input.email && { reply_to: input.email }),
         subject: 'Brodovsky inquiry — ' + input.subject.trim(),
         text:
-          'From: ' + input.name.trim() + ' <' + input.email + '>' + tour + '\n\n' + input.message.trim(),
+          'From: ' +
+          input.name.trim() +
+          (input.email ? ' <' + input.email + '>' : '') +
+          (input.phone ? '\nPhone: ' + input.phone : '') +
+          requested +
+          '\n\n' +
+          input.message.trim(),
       }),
     })
     if (!response.ok || !(await response.json()).id) return reply(502)

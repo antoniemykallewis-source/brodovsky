@@ -11,12 +11,19 @@ const config = {
 }
 const sample = {
   name: 'Test',
+  kind: 'question',
+  phone: '',
   email: 'visitor@example.test',
   subject: 'Property inquiry',
   message: 'Sample message',
   companyWebsite: '',
 }
-const tour = { preferredDate: '2099-09-09', preferredTime: 'Flexible', timeZone: 'America/Los_Angeles' }
+const tour = {
+  kind: 'tour',
+  preferredDate: '2099-09-09',
+  preferredTime: 'Flexible',
+  timeZone: 'America/Los_Angeles',
+}
 function request(data = {}, opts = {}) {
   return new Request('https://worker.example/inquiry', {
     method: 'POST',
@@ -42,10 +49,18 @@ test('allows only configured web origin and supports preflight', async () => {
 test('rejects invalid fields, honeypot, dates, forged recipients and header injection', async () => {
   for (const item of [
     { email: 'bad' },
+    { phone: 'invalid' },
+    { kind: 'callback' },
+    { ...tour, kind: 'callback', phone: '' },
+    { ...tour, kind: 'other' },
+    { ...tour, kind: 'question' },
+    { ...tour, email: '' },
+    { ...tour, preferredTime: 'unspecified' },
+    { ...tour, kind: 'callback', phone: '+1 000 000 0000', email: 'invalid' },
     { subject: 'Hi\nCc: other@example.test' },
     { companyWebsite: 'spam' },
     { name: '  ' },
-    { message: 'x'.repeat(901) },
+    { message: 'x'.repeat(1601) },
     { to: 'other@example.test' },
     { ...tour, preferredDate: '2099-02-30' },
     { ...tour, preferredDate: '2000-01-01' },
@@ -83,4 +98,21 @@ test('uses fixed recipients and waits for a provider acknowledgement', async () 
   const rejected = await handle(request(), config, async () => Response.json({ error: 'not accepted' }))
   assert.equal(rejected.status, 502)
   assert.deepEqual(await rejected.json(), { ok: false })
+})
+
+test('callback requires a valid phone and preferred date, with optional email', async () => {
+  let mail
+  const callback = { ...tour, kind: 'callback', email: '', phone: '+1 (000) 000-0000' }
+  const result = await handle(request(callback), config, async (_, opts) => {
+    mail = JSON.parse(opts.body)
+    return Response.json({ id: 'mock' })
+  })
+  assert.equal(result.status, 200)
+  assert.equal('reply_to' in mail, false)
+  assert.ok(mail.text.includes(callback.phone))
+  assert.ok(mail.text.includes('Requested call: ' + callback.preferredDate))
+  assert.equal(
+    (await handle(request({ ...callback, preferredDate: undefined }), config, unexpected)).status,
+    400,
+  )
 })

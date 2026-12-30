@@ -1,47 +1,41 @@
 # Brodovsky Commercial Real Estate
 
-[Open the public website](https://antoniemykallewis-source.github.io/brodovsky/docs/)
+[View the published website](https://antoniemykallewis-source.github.io/brodovsky/docs/)
 
-A responsive React, TypeScript, and Vite concept for the Sacramento brokerage. The four properties are fictional examples from the client’s sample sheet. Photography illustrates each property type. The markers show city centers. No listings sync with a live brokerage feed.
+React, TypeScript, and Vite. The production build creates standalone, indexable pages with page-specific metadata, JSON-LD, social previews and a sitemap. It uses local photography, web fonts, plans, brochures and a Census-based map.
 
-![Brodovsky homepage and listing gallery](preview/home.jpg)
+![Brodovsky home page](preview/home.jpg)
 
-## Development
+## Local development and Lovable
 
-Use Node.js 22 or newer. Run these commands from the project root.
+Use Node.js 22 or newer. Keep the project root, including the scripts, public directory, package dependencies and Vite configuration, together when working in Lovable. Use the built output to review page titles and social tags.
 
 ```sh
 npm ci
 npm run dev
+npm run build
+npm run preview
 ```
 
-Run `npm run build` to check types, bundle the site and create static listing pages in `dist/`. Run `npm run preview` to view the production build. The default site runs without keys or a database. `node --test server/worker.test.mjs` tests the optional inquiry service without sending email.
+The four services and the business contact details are in `src/content.ts`. The homepage and service pages share the components in `src/Site.tsx`. Each listing has a permanent slug, a page in the production build, and a direct source link.
 
-## Working in Lovable
+## Property updates
 
-Use the React/Vite source from this repository for editing. Keep the existing project’s editor plugins and settings when merging it with another Lovable project. Include the scripts directory, public assets and package dependencies. Use the standard build command above. Provide the deployment directory URL including the trailing slash as `PAGES_URL` at build time to customize social preview image and page links for your domain.
+The inventory in `src/inventory.json` is a manually maintained snapshot of [the broker’s public LoopNet listings](https://www.loopnet.com/commercial-real-estate-brokers/profile/michael-brodovsky/4xdwpdjb). Verify it with the brokerage whenever availability or pricing changes. Dates are the source update dates. There is no background synchronization.
 
-Suggested prompt for future edits
+- Keep the original ID of a property when making corrections. Use the existing record format and check the unit of every price. Put local photos, plans and public leasing brochures in the matching folders under `public/`. Keep restricted offering memoranda off the public site.
+- Add a property marker to `src/Markets.tsx`. The source map and projection notes are in `public/markets/SOURCES.md`. Use a 1200-pixel JPEG in `public/social/` with the cover photo’s basename for a social preview.
+- Confirm that publication rights cover photos, flyer assets and review excerpts. Source links are in `public/credits.html` and on the property pages. The skyline image by Quintin Soloviev is licensed under CC BY 4.0.
+- Remove withdrawn listings and any materials that should no longer be public from both public and docs. Check the sitemap and all links, including downloads and inquiry actions, after publishing.
 
-> Preserve the Brodovsky brand, typography, spacing, Sacramento photography, keyboard navigation and responsive layouts. Use src/main.tsx as the entry point and src/inventory.json as the property inventory. Keep the listing grid, saved properties, comparison list, map, gallery, brochure and contact subjects synchronized. Use only approved details and rights-cleared images. Keep demo notices and noindex until all real listings are approved. Run the production build after editing.
+## Hosting
 
-## Updating listings
+`npm run pages` builds the production site into `dist/`, copies it to `docs/`, and adds a repository-root sitemap and 404 page for the current GitHub Pages configuration. GitHub Pages publishes the root of main. The source index redirects to docs on GitHub only. Commit the generated files alongside the source when updating the live site.
 
-1. Add approved landscape WebP files to `public/photos`. A 1,600-pixel-wide cover and a smaller thumbnail work well.
-2. Duplicate a similar record in `src/inventory.json`. Use a unique, permanent lowercase hyphenated ID. The public page uses `that-id.html`. Existing `?listing=that-id` links also work. Enter the monthly dollar total for a lease and the total asking price for a sale. Use a single size in SF or acres. Unit prices are calculated automatically.
-3. Replace the description, cover, gallery, alt text and short tour questions. The optional `address`, `available`, `specs` dictionary and `floorPlan` URL provide more detail. Preview the brochure before publishing. The current design fits a short paragraph and three short tour questions on one page.
-4. Remove withdrawn properties. For a new city, add a marker in `src/Markets.tsx` using the [map reference](public/markets/SOURCES.md). Each marker represents a city. Multiple listings in a city can share a marker.
-5. After all samples have been replaced and approved, change `demoListings` in `src/content.ts` to false, remove the robots noindex directive from `index.html`, refresh photo credits and rebuild. Check each public URL, inquiry draft and brochure.
+For the broker’s domain, set `PAGES_URL` to the confirmed public site URL including the trailing slash when building, deploy the contents of dist at the domain root and configure the host to serve 404.html on missing routes. The old landlord, tenant, about and contact paths are preserved. Verify DNS and HTTPS before changing the live domain. Check the new canonical URLs and submit the resulting sitemap in Search Console.
 
-## Publishing
+## Contact and scheduling
 
-This GitHub Pages instance serves the root of the main branch. The source index on GitHub redirects visitors to `docs/`, which contains the compiled website. Run `npm run pages` and commit the generated docs directory with the source. The published path also supports hosting from the docs directory alone. In that case update `PAGES_URL`. Legacy pages including the landlord, tenant, contact and about links are generated by `scripts/routes.mjs`.
+Without a provider, the contact dialog prepares an email for the visitor to send and links to [the existing brokerage web form](https://www.916cre.com/contact-us.html). Requests for calls and tours require confirmation. Only saved property IDs persist in local storage.
 
-For a separate static host, publish the contents of `dist/` after a standard build. The archived single-file demo in preview is the original concept. The link above opens the latest version.
-
-## Before a brokerage launch
-
-- Verify the portrait, contact details, licensing, brand mark, copy and available inventory with the broker. Historical sources include [916CRE](https://www.916cre.com/home.html), [about](https://www.916cre.com/attorneys.html), [landlord](https://www.916cre.com/landlord-representation.html), [tenant](https://www.916cre.com/tenant-representation.html) and [contact](https://www.916cre.com/contact-us.html).
-- Approved transactions and testimonials can go in `src/content.ts`. Empty sections remain hidden.
-- Contact and tour forms open a prefilled draft in the visitor’s mail app by default. The visitor sends the message. Unsent form fields last for the current page session. Saved property IDs stay in the browser’s local storage. To enable automatic delivery, see the [optional server setup](server/README.md). Never place API keys in client code or Git.
-- [Photography and film credits](public/credits.html) cover the Sacramento photography, drone footage, broker portrait and illustrative property photos. Font and software licenses are in `public/licenses.txt`.
+See the [server setup](server/README.md) for the optional email worker and booking URL. Configure these with the brokerage’s approved services. Keep provider secrets on the server. Run `node --test server/worker.test.mjs` for the offline tests.

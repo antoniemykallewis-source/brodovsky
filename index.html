@@ -3,26 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#191d1b" />
-    <meta name="robots" content="noindex,nofollow" />
-    <meta
-      name="description"
-      content="Explore commercial properties for lease and sale in Greater Sacramento. Talk with Mike Brodovsky about brokerage, tenant and landlord representation, and property management."
-    />
+    <meta name="theme-color" content="#103c35" />
     <link rel="icon" type="image/svg+xml" href="./brand.svg" />
     <title>Brodovsky Commercial Real Estate | Sacramento, CA</title>
+    <meta property="og:title" content="Brodovsky Commercial Real Estate | Sacramento, CA" />
+    <meta
+      property="og:image"
+      content="https://antoniemykallewis-source.github.io/brodovsky/docs/share.jpg"
+    />
+    <meta
+      name="description"
+      content="Buy, sell or lease commercial space in Greater Sacramento. Search current listings and contact Mike Brodovsky."
+    />
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
     <script>
-      // When Pages serves this source file directly, open the built app.
-      if (
-        location.hostname.endsWith('.github.io') &&
-        document.querySelector('script[src="/src/main.tsx"]')
-      ) {
+      // Only the repository-root copy redirects. The build removes this block.
+      if (location.hostname.endsWith('.github.io') && !location.pathname.includes('/docs/'))
         location.replace('./docs/' + location.search + location.hash)
-      }
     </script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
