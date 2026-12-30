@@ -230,15 +230,6 @@ export function Services() {
               <ArrowRight size={18} />
             </a>
           )}
-          {subject?.gallery[0] && (
-            <img
-              className="service-inset"
-              loading="lazy"
-              alt=""
-              key={subject.gallery[0].src}
-              src={subject.gallery[0].src}
-            />
-          )}
         </div>
         <div>
           <h2>Brokerage services</h2>

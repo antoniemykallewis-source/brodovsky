@@ -934,11 +934,13 @@ footer .outline:hover {
   gap: 7%;
 }
 .service-photographs {
-  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(16px, 1.3vw, 26px);
 }
 .service-preview {
-  position: absolute;
-  inset: 0 11% 16% 0;
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
   background: var(--edge);
 }
@@ -1175,25 +1177,13 @@ footer .outline:hover {
     object-fit: cover;
   }
 }
-/* A paired exterior and interior, selected by the service under consideration. */
 .service-spread h2,
 .review-title h2 {
   font: 400 clamp(37px, 3.2vw, 62px)/1.07 var(--display);
   text-transform: uppercase;
   letter-spacing: 0;
 }
-.service-inset {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 41%;
-  height: 41%;
-  border: solid var(--deep);
-  border-width: clamp(8px, 0.85vw, 18px) 0 0 clamp(8px, 0.85vw, 18px);
-}
 .place-link {
-  position: absolute;
-  inset: 84% 43% 0 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1216,19 +1206,8 @@ footer .outline:hover {
   letter-spacing: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .service-inset {
-    animation: interior 0.56s var(--ease) both;
-  }
   .place-link {
     animation: setline 0.42s var(--ease);
-  }
-}
-@keyframes interior {
-  from {
-    clip-path: inset(100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
   }
 }
 @media (max-width: 580px) {
