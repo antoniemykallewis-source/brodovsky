@@ -1,0 +1,28 @@
+{
+  "name": "brodovsky",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "build:dev": "vite build --mode development",
+    "pages": "npm run build && node scripts/pages.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "lucide-react": "^1.96.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}
