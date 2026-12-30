@@ -1,0 +1,114 @@
+[
+  {
+    "id": "juniper-row-offices",
+    "name": "Juniper Row Offices",
+    "deal": "For Lease",
+    "city": "Sacramento",
+    "type": "Office",
+    "size": "850 SF",
+    "price": 1650,
+    "photo": "./photos/juniper.webp",
+    "alt": "Tree-lined street beside a Sacramento office building",
+    "description": "A compact office for a small team or solo practice in Sacramento. For a client-facing business, the first thing to check is the route from parking to the suite.",
+    "thumbnail": "./photos/juniper-sm.webp",
+    "questions": [
+      "How many enclosed rooms does the suite have?",
+      "Which utilities and building services are included?",
+      "Is there visitor parking and after-hours access?"
+    ],
+    "gallery": [
+      {
+        "alt": "Open workspace",
+        "src": "./photos/office-a.webp"
+      },
+      {
+        "alt": "Private office",
+        "src": "./photos/office-b.webp"
+      }
+    ]
+  },
+  {
+    "id": "orchard-bend-retail-plaza",
+    "name": "Orchard Bend Retail Plaza",
+    "deal": "For Lease",
+    "city": "Roseville",
+    "type": "Retail",
+    "size": "1,600 SF",
+    "price": 3200,
+    "photo": "./photos/orchard.webp",
+    "alt": "Corner storefronts at a Northern California shopping plaza",
+    "description": "A neighborhood retail space in Roseville. Before signing a lease, walk the approach from the parking lot and check how visible the storefront is from the street.",
+    "thumbnail": "./photos/orchard-sm.webp",
+    "questions": [
+      "Does the lease allow your intended use?",
+      "What storefront signage is permitted?",
+      "Who covers improvements and common area charges?"
+    ],
+    "gallery": [
+      {
+        "alt": "Display space",
+        "src": "./photos/retail-a.webp"
+      },
+      {
+        "alt": "Shop interior",
+        "src": "./photos/retail-b.webp"
+      }
+    ]
+  },
+  {
+    "id": "copper-finch-warehouse",
+    "name": "Copper Finch Warehouse",
+    "deal": "For Sale",
+    "city": "Rocklin",
+    "type": "Industrial",
+    "size": "12,000 SF",
+    "price": 2400000,
+    "photo": "./photos/copper.webp",
+    "alt": "Modern industrial building with a white metal exterior",
+    "description": "A Rocklin warehouse for a business considering ownership. Start with the largest truck and the tallest rack you use to narrow down suitable buildings.",
+    "thumbnail": "./photos/copper-sm.webp",
+    "questions": [
+      "What is the clear height under the lowest beam?",
+      "How many loading docks and grade-level doors are there?",
+      "What electrical capacity is available?"
+    ],
+    "gallery": [
+      {
+        "alt": "Warehouse interior",
+        "src": "./photos/industrial-a.webp"
+      },
+      {
+        "alt": "Loading area",
+        "src": "./photos/industrial-b.webp"
+      }
+    ]
+  },
+  {
+    "id": "meadowline-commercial-lot",
+    "name": "Meadowline Commercial Lot",
+    "deal": "For Sale",
+    "city": "Elk Grove",
+    "type": "Land",
+    "size": "1.8 acres",
+    "price": 795000,
+    "photo": "./photos/land.webp",
+    "alt": "Aerial view of open land near a suburban neighborhood",
+    "description": "A commercial land example in Elk Grove. Gross acreage is only the starting point. Setbacks, access and utility easements can change the buildable area.",
+    "thumbnail": "./photos/land-sm.webp",
+    "questions": [
+      "Which uses does the zoning allow?",
+      "Where are the nearest utility connections?",
+      "How much frontage and road access is available?"
+    ],
+    "gallery": [
+      {
+        "alt": "Central Valley fields",
+        "src": "./photos/land-a.webp"
+      },
+      {
+        "alt": "Elk Grove at sunrise",
+        "src": "./photos/land-b.webp"
+      }
+    ]
+  }
+]

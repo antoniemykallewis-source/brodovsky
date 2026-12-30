@@ -3,16 +3,17 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/routes.mjs",
     "preview": "vite preview",
-    "build:dev": "vite build --mode development",
+    "build:dev": "vite build --mode development && node scripts/routes.mjs",
     "pages": "npm run build && node scripts/pages.mjs"
   },
   "type": "module",
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
-    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.2",
     "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.96.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

@@ -1,3 +1,4 @@
+import inventory from './inventory.json'
 export const company = {
   email: 'mike@brodovsky.com',
   phone: '916.955.1053',
@@ -6,20 +7,6 @@ export const company = {
   map: 'https://www.google.com/maps/search/?api=1&query=3126+O+St+Sacramento+CA+95816',
   license: '01892483',
 }
-
-export const views = [
-  {
-    image: 'tower-bridge',
-    name: 'Tower Bridge',
-    alt: 'Sacramento’s golden Tower Bridge and the downtown skyline at sunset',
-  },
-  { image: 'downtown', name: 'Downtown Sacramento', alt: 'Daybreak over downtown Sacramento' },
-  {
-    image: 'capitol',
-    name: 'California State Capitol',
-    alt: 'White dome of the California State Capitol framed by autumn trees',
-  },
-]
 
 export type Listing = {
   id: string
@@ -30,85 +17,71 @@ export type Listing = {
   deal: 'For Lease' | 'For Sale'
   price: number
   photo: string
+  thumbnail?: string
+  gallery: { src: string; alt: string }[]
+  questions: string[]
+  address?: string
+  available?: string
+  floorPlan?: string
+  specs?: Record<string, string>
   alt: string
   description: string
 }
 
-// Fictional sample inventory. Switch to false only after replacing the sample records and photos.
 export const demoListings = true
-export const listings: Listing[] = [
-  {
-    id: 'juniper-row-offices',
-    name: 'Juniper Row Offices',
-    deal: 'For Lease',
-    city: 'Sacramento',
-    type: 'Office',
-    size: '850 SF',
-    price: 1650,
-    photo: './photos/juniper.webp',
-    alt: 'Tree-lined street beside a Sacramento office building',
-    description:
-      'A compact Sacramento office for a small team or solo practice. Ask about the suite layout, access hours, and which utilities are included in the rent.',
-  },
-  {
-    id: 'orchard-bend-retail-plaza',
-    name: 'Orchard Bend Retail Plaza',
-    deal: 'For Lease',
-    city: 'Roseville',
-    type: 'Retail',
-    size: '1,600 SF',
-    price: 3200,
-    photo: './photos/orchard.webp',
-    alt: 'Corner storefronts at a Northern California shopping plaza',
-    description:
-      'A retail space in Roseville with room for a neighborhood shop or service business. Ask about permitted uses, storefront signage, and tenant improvements.',
-  },
-  {
-    id: 'copper-finch-warehouse',
-    name: 'Copper Finch Warehouse',
-    deal: 'For Sale',
-    city: 'Rocklin',
-    type: 'Industrial',
-    size: '12,000 SF',
-    price: 2400000,
-    photo: './photos/copper.webp',
-    alt: 'Modern industrial building with a white metal exterior',
-    description:
-      'An industrial property for a business considering a move from leasing to ownership. Discuss clear height, loading access, and power requirements with the broker.',
-  },
-  {
-    id: 'meadowline-commercial-lot',
-    name: 'Meadowline Commercial Lot',
-    deal: 'For Sale',
-    city: 'Elk Grove',
-    type: 'Land',
-    size: '1.8 acres',
-    price: 795000,
-    photo: './photos/land.webp',
-    alt: 'Aerial view of open land near a suburban neighborhood',
-    description:
-      'A commercial land opportunity in Elk Grove. Review zoning, utility connections, and access with the broker before planning a development.',
-  },
-]
+export const listings = inventory as Listing[]
 export const services = [
   {
     id: 'landlord',
     name: 'Landlord Representation',
-    text: 'We look for established businesses ready to expand or relocate, screen prospective tenants, and negotiate terms with the long-term income of your building in mind.',
+    image: 'owners',
+    action: 'Discuss my vacancy',
+    text: 'We walk your building, identify businesses ready to move or expand, and screen prospective tenants. Then we negotiate terms that protect the long-term income of the property.',
   },
   {
     id: 'tenant',
     name: 'Tenant Representation',
-    text: 'We start with your customers, budget, and day-to-day operations. We compare locations and market rents, then negotiate the lease, from the base rent to concessions and renewal options.',
+    image: 'tenants',
+    action: 'Find my next location',
+    text: 'Who are your customers? What does your team need every day? We use those answers to compare spaces, check market rents and negotiate improvements, concessions and renewal options.',
   },
   {
     id: 'sales',
     name: 'Investment Sales',
-    text: 'Whether you’re buying or selling, we review operating expenses, leases, and comparable sales nearby. We use those numbers to set a price and guide negotiations through closing.',
+    image: 'sales',
+    action: 'Discuss a purchase or sale',
+    text: 'We review leases, operating costs and nearby sales to understand what a property is worth. We help buyers and owners negotiate the price and work through closing.',
   },
   {
     id: 'management',
     name: 'Property Management',
-    text: 'We walk properties with vendors to check the quality of repairs, stay in touch with tenants, and catch maintenance issues before they become costly.',
+    image: 'management',
+    action: 'Request a management proposal',
+    text: 'We check in directly with tenants and walk the property with vendors to verify repairs. Regular visits help us catch small maintenance issues before they become expensive.',
   },
 ]
+export const trackRecord: { property: string; outcome: string; role: string; image: string }[] = []
+export const testimonials: { quote: string; by: string }[] = []
+export const dollars = (value: number) =>
+  value.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+export const priceLabel = (item: Listing) =>
+  dollars(item.price) + (item.deal === 'For Lease' ? ' /mo' : '')
+export const area = (item: Listing) =>
+  parseFloat(item.size.replaceAll(',', '')) * (item.size.toLowerCase().includes('acre') ? 43560 : 1)
+export function unitPrice(item: Listing) {
+  const perFoot = item.price / area(item)
+  const monthly = item.deal === 'For Lease'
+  return (
+    '$' +
+    perFoot.toLocaleString('en-US', {
+      minimumFractionDigits: monthly || perFoot % 1 ? 2 : 0,
+      maximumFractionDigits: 2,
+    }) +
+    (monthly ? ' /SF/mo' : ' /SF')
+  )
+}
+export function photoSet(item: Listing) {
+  return [{ src: item.photo, alt: item.alt }, ...item.gallery]
+}
+export const detailLink = (item: Listing) =>
+  import.meta.env.DEV ? './?listing=' + item.id : './' + item.id + '.html'

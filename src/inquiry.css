@@ -1,0 +1,228 @@
+dialog.inquiry {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(550px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  overscroll-behavior: contain;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink);
+  background: #f9f8f4;
+  box-shadow: 0 24px 72px #10171140;
+}
+dialog.inquiry::backdrop {
+  background: rgb(13 20 17 / 64%);
+  backdrop-filter: blur(6px);
+}
+.inq-body {
+  padding: 24px 36px 22px;
+}
+.inq-top,
+.inq-top button,
+.inq-direct,
+.inq-direct a,
+.inq-help button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.inq-top {
+  justify-content: space-between;
+  min-height: 44px;
+}
+.inq-top button,
+.inq-help button {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.inq-top button:last-child {
+  justify-content: center;
+  width: 44px;
+  margin-right: -11px;
+}
+.inq-top button:hover,
+.inq-direct a:hover,
+.inq-help button:hover {
+  color: var(--red);
+}
+.inquiry h2 {
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(34px, 5.5vw, 45px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin: 14px 0 0;
+}
+.inq-context,
+.inq-receipt p {
+  margin-top: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.inquiry form {
+  display: block;
+  margin-top: 24px;
+}
+.inquiry fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+.inquiry label {
+  font-weight: 550;
+  font-size: 13px;
+  line-height: 1.4;
+  min-width: 0;
+}
+.inquiry :is(input, textarea, select) {
+  display: block;
+  border: 1px solid #cdcfc9;
+  border-radius: 3px;
+  background: white;
+  margin-top: 6px;
+  padding: 10px 12px;
+  font: 400 16px/1.4 var(--sans, sans-serif);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+}
+.inquiry :is(select, input) {
+  height: 44px;
+}
+.inquiry input[type='date'] {
+  appearance: none;
+}
+.inquiry :is(input, textarea, select):focus {
+  outline: 1px solid var(--ink);
+  outline-offset: 0;
+  border-color: var(--ink);
+}
+.inquiry :is(input, textarea):user-invalid {
+  border-color: var(--red);
+}
+.inquiry textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.9;
+}
+.inquiry .inq-trap {
+  position: absolute;
+  top: 0;
+  left: -200vw;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.inq-wide {
+  grid-column: 1/-1;
+}
+.inquiry .primary {
+  min-height: 48px;
+}
+.inquiry .primary:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+.inq-help {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.inq-help p {
+  margin-top: 12px;
+}
+.inq-help button {
+  margin: auto;
+  color: var(--ink);
+}
+.inq-help a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.inq-direct {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+  margin-top: 20px;
+  gap: 0 12px;
+}
+.inq-direct a {
+  min-height: 42px;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+.inq-direct svg {
+  color: var(--red);
+}
+.inq-receipt button {
+  margin-top: 24px;
+}
+@media (max-width: 540px), (max-height: 720px) {
+  .inq-body {
+    padding: 10px 20px 12px;
+  }
+  .inquiry h2 {
+    margin-top: 6px;
+    font-size: clamp(28px, 7.8vw, 36px);
+  }
+  .inq-context {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .inquiry form {
+    margin-top: 16px;
+  }
+  .inquiry fieldset {
+    gap: 12px 10px;
+  }
+  .inquiry :is(input, select, textarea) {
+    margin-top: 4px;
+    padding: 8px;
+  }
+  .inquiry textarea {
+    height: 90px;
+  }
+  .inq-direct {
+    margin-top: 12px;
+    padding-top: 6px;
+  }
+  .inq-direct a {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .inq-help {
+    font-size: 12px;
+  }
+  .inq-help p {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 470px) {
+  .inquiry fieldset label:nth-child(-n + 2) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 362px) {
+  .inq-body {
+    padding-inline: 14px;
+  }
+  .inquiry fieldset label:has(input[type='date']) {
+    grid-column: 1/-1;
+  }
+  .inquiry fieldset label:has(select) {
+    grid-column: 1/-1;
+  }
+}

@@ -1,194 +1,144 @@
-import { useState, useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useState, useLayoutEffect, useRef, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, ArrowUpRight, X, Phone, Mail } from 'lucide-react'
-import { company, listings, type Listing } from './content'
-import { About, Header, Hero, Services } from './Site'
-import { Catalog, Detail, type Filter } from './Listings'
+import { services, listings, detailLink, type Listing } from './content'
+import { Header, Hero, Services, About, Footer } from './Site'
+import { Catalog } from './Listings'
+import { Inquiry } from './Inquiry'
+import { Markets } from './Markets'
 import './style.css'
-
-function Modal({ children, close }: { children: ReactNode; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const el = ref.current!
-    el.showModal()
-    return () => el.close()
-  }, [])
-  useEffect(() => {
-    const el = ref.current!
-    el.scrollTop = 0
-    if (!el.contains(document.activeElement)) el.querySelector('button')?.focus({ preventScroll: true })
-  }, [children])
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby="dialog-title"
-      onCancel={close}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close()
-      }}
-    >
-      <div className="modal-content">
-        <button className="close circle" aria-label="Close" onClick={close}>
-          <X size={20} />
-        </button>
-        {children}
-      </div>
-    </dialog>
-  )
+import './catalog.css'
+const Detail = lazy(() => import('./Detail'))
+const title = 'Brodovsky Commercial Real Estate | Sacramento, CA'
+const savedKey = 'brodovsky:saved'
+const path = () => location.pathname.split('/').pop()!
+const legacy: Record<string, string> = {
+  'tenant-representation.html': 'tenant',
+  'landlord-representation.html': 'landlord',
+  'attorneys.html': 'about',
 }
-
-function Inquiry({ subject, back }: { subject: string; back?: () => void }) {
-  const [draft, setDraft] = useState('')
-  return (
-    <div className="dialog-body contact">
-      {back && (
-        <button className="text-link back" onClick={back}>
-          <ArrowLeft size={15} /> Back to listing
-        </button>
-      )}
-      <div className="eyebrow">Brodovsky CRE</div>
-      <h2 id="dialog-title">Get in touch</h2>
-      <p>Reach Mike Brodovsky directly.</p>
-      <div className="direct">
-        <a href={company.call}>
-          <Phone size={17} />
-          {company.phone}
-        </a>
-        <a href={'mailto:' + company.email}>
-          <Mail size={18} />
-          {company.email}
-        </a>
-      </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          const form = new FormData(e.currentTarget)
-          const body = `Hi Mike,\n\n${form.get('message')}\n\n${form.get('name')}\n${form.get('email')}`
-          const url =
-            'mailto:' +
-            company.email +
-            '?subject=' +
-            encodeURIComponent(subject || 'Commercial real estate inquiry') +
-            '&body=' +
-            encodeURIComponent(body)
-          setDraft(body)
-          window.location.href = url
-        }}
-        onChange={() => setDraft('')}
-      >
-        <label>
-          Your name
-          <input type="text" name="name" autoComplete="name" required maxLength={100} />
-        </label>
-        <label>
-          Email address
-          <input type="email" name="email" autoComplete="email" required maxLength={254} />
-        </label>
-        <label>
-          Message
-          <textarea
-            name="message"
-            rows={4}
-            required
-            maxLength={900}
-            defaultValue={subject ? `I’d like to learn more about ${subject}. ` : ''}
-          />
-        </label>
-        <button className="primary">
-          Open email draft <ArrowUpRight size={18} />
-        </button>
-        {draft ? (
-          <div role="status">
-            <p>
-              Send the draft in your email app. If it didn’t open, copy the message and email{' '}
-              {company.email} directly.
-            </p>
-            <textarea
-              aria-label="Email draft"
-              value={draft}
-              readOnly
-              onFocus={(e) => e.target.select()}
-              rows={5}
-            />
-          </div>
-        ) : (
-          <small>You’ll review and send it in your email app.</small>
-        )}
-      </form>
-    </div>
-  )
-}
-
-function readListing() {
-  const id = new URLSearchParams(window.location.search).get('listing')
-  return listings.find((item) => item.id === id)
+const fragment = () => location.hash.slice(1) || legacy[path()] || ''
+const service = (key: string) => services.find((s) => s.id === key)?.id
+function current() {
+  const key = new URLSearchParams(location.search).get('listing') || path().replace('.html', '')
+  return listings.find((i) => i.id === key)
 }
 function App() {
-  const [selected, setSelected] = useState(
-    location.pathname.endsWith('/tenant-representation.html') ? 'tenant' : 'landlord',
-  )
-  const [filter, setFilter] = useState<Filter>('All')
-  const [listing, setListing] = useState(readListing)
+  const opener = useRef<HTMLElement | null>(null)
+  const [item, update] = useState(current)
   const [subject, setSubject] = useState<string | null>(null)
-  const items = listings.filter((item) => filter === 'All' || item.deal === filter)
-  const contact = (name = '') => setSubject(name)
-  const select = (item?: Listing) => {
-    if (location.protocol === 'file:') {
-      setListing(item)
-      return
+  const [selected, select] = useState(service(fragment()) || 'landlord')
+  const [saved, saveAll] = useState<string[]>(() => {
+    try {
+      const savedList = JSON.parse(localStorage.getItem(savedKey) || '[]')
+      return listings.map((i) => i.id).filter((id) => Array.isArray(savedList) && savedList.includes(id))
+    } catch {
+      return []
     }
-    if (!item && history.state?.fromCatalog) {
+  })
+  const save = (id: string) => {
+    const next = saved.includes(id) ? saved.filter((s) => s !== id) : [...saved, id]
+    saveAll(next)
+    try {
+      localStorage.setItem(savedKey, JSON.stringify(next))
+    } catch {
+      /* Saves remain available during this visit. */
+    }
+  }
+  const contact = (topic = '') => setSubject(topic)
+  const open = (next: Listing) => {
+    if (!item) {
+      opener.current = document.activeElement as HTMLElement
+      history.replaceState({ ...history.state, catalogY: window.scrollY }, '')
+      history.pushState({ fromCatalog: true }, '', detailLink(next))
+    } else history.replaceState(history.state, '', detailLink(next))
+    update(next)
+  }
+  const back = () => {
+    if (history.state?.fromCatalog) {
       history.back()
       return
     }
-    const url = new URL(window.location.href)
-    if (item) url.searchParams.set('listing', item.id)
-    else url.searchParams.delete('listing')
-    if (item && !listing) history.pushState({ fromCatalog: true }, '', url)
-    else history.replaceState(history.state, '', url)
-    setListing(item)
+    history.replaceState(null, '', './#listings')
+    update(undefined)
   }
-  const close = () => {
-    setSubject(null)
-    if (listing) select()
-  }
-  useEffect(() => {
-    const legacy: Record<string, string> = {
-      '/tenant-representation.html': 'services',
-      '/landlord-representation.html': 'services',
-      '/attorneys.html': 'about',
+  useLayoutEffect(() => {
+    document.title = item ? item.name + ' | ' + item.city + ' | Brodovsky CRE' : title
+    if (item) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
     }
-    const section = location.hash.slice(1) || legacy[location.pathname.slice(location.pathname.lastIndexOf('/'))]
-    if (section) document.getElementById(section)?.scrollIntoView({ behavior: 'instant' })
-    if (location.pathname.endsWith('/contact-us.html') && !section && !readListing()) setSubject('')
+    const id = fragment()
+    if (history.state?.catalogY != null) {
+      window.scrollTo({ top: history.state.catalogY, behavior: 'instant' })
+      const target = opener.current
+      if (target && target.isConnected && target !== document.body) target.focus({ preventScroll: true })
+      else document.querySelector<HTMLElement>('.catalog-title h2')?.focus({ preventScroll: true })
+      return
+    }
+    if (id)
+      document.getElementById(service(id) ? 'services' : id)?.scrollIntoView({ behavior: 'instant' })
+  }, [item])
+  useEffect(() => {
+    if (path() === 'contact-us.html' && !fragment()) contact()
+  }, [])
+  useEffect(() => {
     function restore() {
-      const item = readListing()
-      if (item) setFilter((current) => (current === item.deal ? current : 'All'))
-      setListing(item)
+      const next = current()
+      if (next !== item) update(next)
       setSubject(null)
+      const target = service(fragment())
+      if (target && history.state?.catalogY == null) {
+        select(target)
+        requestAnimationFrame(() => document.getElementById('services')?.scrollIntoView())
+      }
     }
     window.addEventListener('popstate', restore)
-    return () => window.removeEventListener('popstate', restore)
-  }, [])
+    window.addEventListener('hashchange', restore)
+    return () => {
+      window.removeEventListener('popstate', restore)
+      window.removeEventListener('hashchange', restore)
+    }
+  }, [item])
   return (
     <>
-      <Header contact={contact} select={setSelected} />
+      <a className="skip" href={item ? '#property' : '#listings'}>
+        Skip to properties
+      </a>
+      <Header detail={!!item} select={select} contact={contact} />
       <main>
-        <Hero />
-        <Catalog filter={filter} setFilter={setFilter} items={items} open={select} />
-        <Services selected={selected} select={setSelected} contact={contact} />
-        <About contact={contact} />
-      </main>
-      {(subject !== null || listing) && (
-        <Modal close={close}>
-          {subject !== null ? (
-            <Inquiry subject={subject} back={listing ? () => setSubject(null) : undefined} />
-          ) : (
-            listing && (
-              <Detail key={listing.id} change={select} item={listing} items={items} contact={contact} />
-            )
+        <div hidden={!!item}>
+          {!item && <Hero contact={contact} />}
+          <Catalog contact={contact} open={open} saved={saved} save={save} />
+          {!item && (
+            <>
+              <Services contact={contact} current={selected} select={select} />
+              <Markets contact={contact} />
+              <About contact={contact} />
+            </>
           )}
-        </Modal>
+        </div>
+        {item && (
+          <Suspense fallback={<div className="wrap loading">Opening property…</div>}>
+            <Detail
+              key={item.id}
+              open={open}
+              item={item}
+              saved={saved}
+              save={save}
+              contact={contact}
+              back={back}
+            />
+          </Suspense>
+        )}
+      </main>
+      <Footer contact={contact} detail={!!item} />
+      {subject !== null && (
+        <Inquiry
+          key={subject}
+          subject={subject}
+          back={item ? () => setSubject(null) : undefined}
+          close={() => setSubject(null)}
+        />
       )}
     </>
   )
