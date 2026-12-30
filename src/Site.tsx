@@ -1,3 +1,5 @@
+import { PropertyTour } from './PropertyTour'
+import type { Saves } from './Listings'
 import { useState, useEffect, useRef } from 'react'
 import {
   Phone,
@@ -6,10 +8,7 @@ import {
   ArrowLeft,
   Menu,
   X,
-  KeyRound,
-  Store,
-  Warehouse,
-  ClipboardCheck,
+  ArrowDown,
   CalendarDays,
   MapPin,
   Mail,
@@ -77,10 +76,24 @@ export function Header({ contact, home }: { contact: Contact; home: boolean }) {
   useEffect(() => {
     if (mobile) nav.current?.querySelector('a')?.focus()
   }, [mobile])
+  const [atTop, setAtTop] = useState(true)
+  useEffect(() => {
+    if (!home) return
+    const marker = document.getElementById('masthead-start')
+    if (!marker) return
+    const observer = new IntersectionObserver(([entry]) => setAtTop(entry.isIntersecting))
+    observer.observe(marker)
+    return () => observer.disconnect()
+  }, [home])
   const prefix = home ? '' : './'
   return (
     <header
-      className={'topbar' + (mobile ? ' expanded' : '')}
+      className={
+        'topbar' +
+        (mobile ? ' expanded' : '') +
+        (home ? ' home-nav' : '') +
+        (home && atTop && !mobile ? ' over-photo' : '')
+      }
       ref={el}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest('a')) dismiss()
@@ -148,17 +161,18 @@ export function Header({ contact, home }: { contact: Contact; home: boolean }) {
   )
 }
 
-export function Hero() {
+export function Hero(saves: Saves) {
   return (
     <section id="home" className="hero">
+      <span id="masthead-start" aria-hidden="true" />
       <div className="hero-photo">
         <picture>
-          <source media="(max-width:760px)" srcSet="./photos/sacramento-sm.webp" />
+          <source media="(max-width:760px)" srcSet="./photos/tower-bridge-sm.webp" />
           <img
-            width="2010"
-            height="996"
-            src="./photos/sacramento.webp"
-            alt="Tower Bridge crosses the Sacramento River toward downtown Sacramento"
+            width="2560"
+            height="1370"
+            src="./photos/tower-bridge.webp"
+            alt="Tower Bridge above the Sacramento River at dusk"
           />
         </picture>
       </div>
@@ -166,42 +180,63 @@ export function Hero() {
         <div className="hero-copy">
           <h1>
             Buy, sell or lease
-            <br />
-            commercial space
-            <br />
-            in Sacramento.
+            <br /> commercial space
+            <br /> in Sacramento.
           </h1>
           <div className="hero-actions">
             <a className="primary" href="#listings">
-              I need a space <ArrowRight size={19} />
+              I need a space <ArrowDown size={20} />
             </a>
-            <a className="outline" href="./landlord-representation.html">
-              I own a property <ArrowRight size={19} />
+            <a className="owner" href="#services">
+              I own a property <ArrowRight size={20} />
             </a>
           </div>
         </div>
+        <PropertyTour {...saves} />
       </div>
     </section>
   )
 }
 
-const icons = [KeyRound, Store, Warehouse, ClipboardCheck]
 export function Services() {
+  const options = ['landlord', 'sales', 'management', 'tenant'].flatMap((id) =>
+    services.filter((s) => s.id === id),
+  )
+  const [active, setActive] = useState(options[0])
   return (
     <section className="services" id="services">
-      <div className="wrap">
-        <h2>Brokerage services</h2>
-        <div className="service-links">
-          {services.map((s, i) => {
-            const Icon = icons[i]
-            return (
-              <a href={serviceLink(s)} key={s.id}>
-                <Icon size={32} />
-                <h3>{s.name}</h3>
-                <p>{s.summary}</p>
-              </a>
-            )
-          })}
+      <div className="wrap service-spread">
+        <div className="service-preview" aria-hidden="true">
+          {options.map((s) => (
+            <img
+              key={s.id}
+              src={s.photo}
+              alt=""
+              loading="lazy"
+              className={active === s ? 'active' : ''}
+            />
+          ))}
+        </div>
+        <div>
+          <h2>Brokerage services</h2>
+          <div className="service-links">
+            {options.map((s) => {
+              return (
+                <a
+                  key={s.id}
+                  href={serviceLink(s)}
+                  onFocus={() => setActive(s)}
+                  onPointerEnter={() => setActive(s)}
+                >
+                  <div>
+                    <h3>{s.name}</h3>
+                    <p>{s.summary}</p>
+                  </div>
+                  <ArrowRight aria-hidden="true" />
+                </a>
+              )
+            })}
+          </div>
         </div>
       </div>
     </section>

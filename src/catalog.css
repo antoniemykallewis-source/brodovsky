@@ -34,10 +34,10 @@
 }
 .tabs button {
   position: relative;
-  color: #526961;
+  color: var(--muted);
 }
 .tabs button[aria-pressed='true'] {
-  color: var(--green);
+  color: var(--blue);
   font-weight: 660;
 }
 .tabs button:after {
@@ -49,14 +49,18 @@
   height: 3px;
   background: currentColor;
   opacity: 0;
+  transform-origin: 0 0;
 }
-.tabs button:hover:after,
+
+.tabs button:hover {
+  color: var(--blue);
+}
 .tabs button[aria-pressed='true']:after {
   opacity: 1;
 }
 .map-toggle {
-  border: 1px solid #a3b5ae;
-  border-radius: 6px;
+  border: 1px solid #afbacb;
+  border-radius: 4px;
   gap: 8px;
   padding: 0 15px;
   font-size: 15px;
@@ -66,7 +70,7 @@
 }
 .map-toggle:hover,
 .map-toggle[aria-pressed='true'] {
-  background: var(--mint);
+  background: var(--paper);
 }
 .cards {
   display: grid;
@@ -82,27 +86,70 @@
 .card-photo {
   position: relative;
   overflow: hidden;
-  border-radius: 8px;
-  background: #dfeae6;
+  border-radius: 4px;
+  background: var(--paper);
   aspect-ratio: 1.57;
 }
+.card-picture,
 .card-photo img {
   width: 100%;
   height: 100%;
-  transition: transform 0.32s;
 }
-.property:hover img {
-  transform: scale(1.035);
+.card-photo .alternate {
+  position: absolute;
+  inset: 0;
+  animation: print-in 0.21s var(--ease);
+}
+@keyframes print-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.frames {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  gap: 5px;
+  background: linear-gradient(transparent, #0d19369e);
+  padding: 38px 14px 12px;
+  opacity: 0;
+  transition: opacity 0.21s;
+}
+.property:focus-visible .frames,
+.card-photo:hover .frames,
+.card-photo:has(.alternate) .frames {
+  opacity: 1;
+}
+.frames span {
+  height: 3px;
+  flex: 1;
+  background: #ffffff70;
+}
+.frames span[data-current='true'] {
+  background: white;
+}
+@media (hover: none) {
+  .frames {
+    opacity: 1;
+  }
+}
+.property:hover h3,
+.property:hover .card-top svg {
+  color: var(--blue);
 }
 .deal,
 .bookmark {
   position: absolute;
   top: 15px;
-  border-radius: 5px;
+  border-radius: 3px;
 }
 .deal {
   left: 15px;
-  background: var(--green);
+  background: var(--deep);
   color: white;
   font-size: 14px;
   font-weight: 580;
@@ -110,23 +157,23 @@
   padding: 7px 13px;
 }
 .deal.sale {
-  background: var(--gold);
-  color: var(--pine);
+  background: var(--blue);
+  color: white;
 }
 .bookmark {
-  width: 39px;
-  height: 39px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   background: white;
-  box-shadow: 0 2px 10px #0019091a;
+  box-shadow: 0 2px 10px #0e182e1a;
   right: 15px;
 }
 .bookmark:hover {
-  background: var(--mint);
+  background: var(--paper);
 }
 .bookmark[aria-pressed='true'] {
-  background: var(--green);
+  background: var(--blue);
   color: white;
 }
 .card-body {
@@ -166,30 +213,39 @@
   font-size: 15px;
 }
 .finder {
-  background: var(--mint);
-  border-radius: 8px;
+  --bank: #eef3ff;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  container-type: inline-size;
+  background: var(--bank);
+  border-radius: 4px;
   padding: clamp(24px, 2.7vw, 54px);
+  padding-bottom: 166px;
   display: flex;
   flex-direction: column;
   align-items: start;
-  justify-content: center;
+  justify-content: flex-start;
 }
 .finder:last-child:nth-child(3n + 2) {
   grid-column: span 2;
 }
 .finder h3 {
+  max-width: 21ch;
+  text-wrap: balance;
   font-size: clamp(24px, 2.25vw, 42px);
   letter-spacing: -0.03em;
 }
 .finder p {
-  margin: 14px 0 28px;
+  margin: 12px 0 20px;
   max-width: 38ch;
 }
 .finder .phone {
+  color: var(--blue);
   font-size: 18px;
 }
 .finder .inline {
-  margin-top: 13px;
+  margin-top: 7px;
 }
 .nothing {
   padding: 46px 0;
@@ -320,5 +376,84 @@
 @media (max-width: 350px) {
   .controls button {
     font-size: 13px;
+  }
+}
+
+/* The illustrated bridge opens as the boat passes between its piers. */
+.river {
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: max(100%, 598px);
+  max-width: none;
+  z-index: -1;
+  color: #254eb3;
+}
+@container (max-width: 466px) {
+  .river {
+    right: min(0px, calc(50% - 167px));
+  }
+}
+@container (min-width: 554px) {
+  .finder h3 {
+    max-width: 100%;
+  }
+  .river {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .river {
+      view-timeline: --crossing block;
+      view-timeline-inset: 0;
+    }
+    .river .span,
+    .river .sail,
+    .river .weight {
+      animation: lift linear both;
+      animation-timeline: --crossing;
+      animation-range: cover 5% cover 85%;
+    }
+    .river .sail {
+      animation-name: sail;
+    }
+    .river .weight {
+      animation-name: counterbalance;
+    }
+  }
+}
+@keyframes lift {
+  0%,
+  12%,
+  100% {
+    transform: none;
+  }
+  43%,
+  68% {
+    transform: translateY(-50px);
+  }
+}
+@keyframes counterbalance {
+  0%,
+  12%,
+  100% {
+    transform: none;
+  }
+  43%,
+  68% {
+    transform: translateY(50px);
+  }
+}
+@keyframes sail {
+  0% {
+    transform: translate(-41px, 15px) scale(1.13);
+  }
+  60% {
+    transform: translate(8px, -10px) scale(0.85);
+  }
+  100% {
+    transform: translate(30px, -26px) scale(0.54);
   }
 }

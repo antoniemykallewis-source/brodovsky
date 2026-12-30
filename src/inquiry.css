@@ -1,7 +1,4 @@
 dialog.inquiry {
-  --inq-green: #103c35;
-  --inq-amber: #f4bc4e;
-  --inq-muted: #48605a;
   position: fixed;
   inset: 0;
   margin: auto;
@@ -11,14 +8,14 @@ dialog.inquiry {
   overscroll-behavior: contain;
   padding: 0;
   border: 0;
-  border-radius: 14px;
-  color: var(--inq-green);
+  border-radius: 8px;
+  color: var(--ink);
   background: white;
   font: 400 16px/1.45 var(--sans, Arial, sans-serif);
-  box-shadow: 0 20px 80px #103c3538;
+  box-shadow: 0 20px 80px #0b1a3738;
 }
 dialog.inquiry::backdrop {
-  background: rgb(5 28 24 / 68%);
+  background: rgb(14 24 46 / 72%);
   backdrop-filter: blur(4px);
 }
 .inq-body {
@@ -62,7 +59,7 @@ dialog.inquiry::backdrop {
   margin-right: -10px;
 }
 .inq-top button:last-child:hover {
-  background: #edf4f1;
+  background: var(--paper);
 }
 .inquiry h2 {
   font: 650 clamp(25px, 6vw, 34px)/1.15 var(--sans, Arial, sans-serif);
@@ -82,7 +79,7 @@ dialog.inquiry::backdrop {
   text-underline-offset: 4px;
 }
 .inq-tabs {
-  background: #edf4f1;
+  background: var(--paper);
   padding: 4px;
   border-radius: 9px;
   gap: 4px;
@@ -92,18 +89,18 @@ dialog.inquiry::backdrop {
   border-radius: 6px;
 }
 .inq-tabs button:hover {
-  background: #deebe7;
+  background: #dfe6f6;
 }
 .inq-tabs [aria-pressed='true'],
 .inq-tabs [aria-pressed='true']:hover {
-  background: var(--inq-green);
+  background: var(--ink);
   color: white;
 }
 .inq-topic,
 .inq-receipt p {
   margin: 12px 0 0;
   font-size: 15px;
-  color: var(--inq-muted);
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 .inquiry form {
@@ -125,11 +122,11 @@ dialog.inquiry::backdrop {
 }
 .inquiry label span {
   font-weight: 400;
-  color: var(--inq-muted);
+  color: var(--muted);
 }
 .inquiry :is(input, textarea, select) {
   box-sizing: border-box;
-  border: 1px solid #afc0bc;
+  border: 1px solid #aab4c4;
   border-radius: 6px;
   background: white;
   margin: 5px 0 0;
@@ -138,7 +135,7 @@ dialog.inquiry::backdrop {
   min-width: 0;
   display: block;
   font: 400 16px/1.35 var(--sans, Arial, sans-serif);
-  color: var(--inq-green);
+  color: var(--ink);
   resize: vertical;
 }
 .inquiry :is(select, input) {
@@ -148,19 +145,19 @@ dialog.inquiry::backdrop {
   appearance: none;
 }
 .inquiry :is(input, textarea, select):focus {
-  outline: 1px solid var(--inq-green);
+  outline: 1px solid var(--ink);
   outline-offset: 0;
-  border-color: var(--inq-green);
+  border-color: var(--ink);
 }
 .inquiry :is(button, a):focus-visible {
-  outline: 3px solid #19756c;
+  outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 .inquiry :is(input, textarea):user-invalid {
   border-color: #bc311b;
 }
 .inquiry textarea::placeholder {
-  color: var(--inq-muted);
+  color: var(--muted);
   opacity: 0.9;
 }
 .inquiry .inq-trap {
@@ -175,14 +172,15 @@ dialog.inquiry::backdrop {
   grid-column: 1/-1;
 }
 .inquiry .inq-submit {
-  background: var(--inq-amber);
+  background: var(--blue);
+  color: white;
   padding: 0 20px;
   min-height: 48px;
   font-size: 16px;
   border-radius: 7px;
 }
 .inquiry .inq-submit:hover {
-  background: #f6c973;
+  background: var(--deep);
 }
 .inquiry .inq-submit:disabled {
   cursor: wait;
@@ -192,7 +190,7 @@ dialog.inquiry::backdrop {
   font-size: 14px;
   line-height: 1.4;
   text-align: center;
-  color: var(--inq-muted);
+  color: var(--muted);
 }
 .inq-help p {
   margin: 0;

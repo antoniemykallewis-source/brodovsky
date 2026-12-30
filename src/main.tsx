@@ -1,3 +1,4 @@
+import './transitions'
 import { hydrateRoot, createRoot } from 'react-dom/client'
 import { App } from './App'
 import { services, listings, detailLink } from './content'

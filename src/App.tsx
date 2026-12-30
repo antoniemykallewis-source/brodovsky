@@ -53,7 +53,7 @@ export function App({ path }: { path: string }) {
       <main id="main">
         {home ? (
           <>
-            <Hero />
+            <Hero saved={saved} save={save} />
             <Catalog saved={saved} save={save} contact={contact} />
             <Services />
             <About contact={contact} />

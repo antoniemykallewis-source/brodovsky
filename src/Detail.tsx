@@ -1,87 +1,10 @@
-import { useState, useRef } from 'react'
-import { ArrowLeft, ArrowRight, Phone, Download, Share2, Maximize2, X, MapPin } from 'lucide-react'
-import { listings, company, detailLink, photoSet, fullAddress, dateText, type Listing } from './content'
+import { useState } from 'react'
+import { ArrowLeft, ArrowRight, Phone, Download, Share2, Maximize2, MapPin } from 'lucide-react'
+import { listings, company, detailLink, fullAddress, dateText, type Listing } from './content'
 import { SaveButton, type Saves } from './Listings'
 import type { Contact } from './Site'
+import { Gallery } from './Gallery'
 import './detail.css'
-
-function Gallery({ item }: { item: Listing }) {
-  const photos = photoSet(item)
-  const [index, set] = useState(0)
-  const start = useRef<{ x: number; y: number } | null>(null)
-  const viewer = useRef<HTMLDialogElement>(null)
-  const move = (step: number) => set((i) => (i + photos.length + step) % photos.length)
-  function photo(full: boolean) {
-    return (
-      <div className={'gallery-photo' + (full ? ' fullscreen' : '')}>
-        <img
-          key={photos[index].src}
-          src={photos[index].src}
-          alt={photos[index].alt}
-          onTouchStart={(e) => {
-            const finger = e.touches[0]
-            start.current = e.touches.length === 1 ? { x: finger.clientX, y: finger.clientY } : null
-          }}
-          onTouchCancel={() => {
-            start.current = null
-          }}
-          onTouchEnd={(e) => {
-            const origin = start.current
-            start.current = null
-            if (!origin || e.touches.length > 0) return
-            const finger = e.changedTouches[0]
-            const dx = finger.clientX - origin.x,
-              dy = finger.clientY - origin.y
-            if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1)
-          }}
-        />
-        <button
-          className="expand-photo"
-          aria-label={full ? 'Close gallery' : 'Enlarge photo'}
-          onClick={() => (full ? viewer.current?.close() : viewer.current?.showModal())}
-        >
-          {full ? <X /> : <Maximize2 size={18} />}
-        </button>
-        {photos.length > 1 && (
-          <div className="photo-nav">
-            <button aria-label="Previous photo" onClick={() => move(-1)}>
-              <ArrowLeft size={20} />
-            </button>
-            <span aria-live="polite">
-              {index + 1} / {photos.length}
-            </span>
-            <button aria-label="Next photo" onClick={() => move(1)}>
-              <ArrowRight size={20} />
-            </button>
-          </div>
-        )}
-      </div>
-    )
-  }
-  return (
-    <div
-      className="gallery"
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowLeft') move(-1)
-        if (e.key === 'ArrowRight') move(1)
-      }}
-    >
-      {photo(false)}
-      {photos.length > 1 && (
-        <div className="filmstrip">
-          {photos.map((p, i) => (
-            <button key={p.src} onClick={() => set(i)} aria-label={p.alt} aria-pressed={i === index}>
-              <img src={p.src} alt="" />
-            </button>
-          ))}
-        </div>
-      )}
-      <dialog className="full-gallery" aria-label="Property photos" ref={viewer}>
-        {photo(true)}
-      </dialog>
-    </div>
-  )
-}
 
 export default function Detail({
   item,
@@ -226,7 +149,7 @@ export default function Detail({
       </div>
       {others.length > 1 && (
         <a href={detailLink(next)} className="next-property">
-          <img src={next.thumbnail} alt="" loading="lazy" />
+          <img data-property={next.id} src={next.thumbnail} alt="" loading="lazy" />
           <div>
             Also {item.deal.toLowerCase()} in {next.city}
             <h2>{next.name}</h2>

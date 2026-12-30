@@ -4,6 +4,8 @@
 
 React, TypeScript, and Vite. The production build creates standalone, indexable pages with page-specific metadata, JSON-LD, social previews and a sitemap. It uses local photography, web fonts, plans, brochures and a Census-based map.
 
+[Interaction guide, design references and 50 review questions](DESIGN.md)
+
 ![Brodovsky home page](preview/home.jpg)
 
 ## Local development and Lovable
@@ -25,7 +27,7 @@ The inventory in `src/inventory.json` is a manually maintained snapshot of [the 
 
 - Keep the original ID of a property when making corrections. Use the existing record format and check the unit of every price. Put local photos, plans and public leasing brochures in the matching folders under `public/`. Keep restricted offering memoranda off the public site.
 - Add a property marker to `src/Markets.tsx`. The source map and projection notes are in `public/markets/SOURCES.md`. Use a 1200-pixel JPEG in `public/social/` with the cover photo’s basename for a social preview.
-- Confirm that publication rights cover photos, flyer assets and review excerpts. Source links are in `public/credits.html` and on the property pages. The skyline image by Quintin Soloviev is licensed under CC BY 4.0.
+- Confirm that publication rights cover photos, flyer assets and review excerpts. Source links are in `public/credits.html` and on the property pages. The Tower Bridge sunset is by Stephen Leonardi (Pexels). The daytime skyline in the photo library is by Quintin Soloviev (CC BY 4.0).
 - Remove withdrawn listings and any materials that should no longer be public from both public and docs. Check the sitemap and all links, including downloads and inquiry actions, after publishing.
 
 ## Hosting

@@ -43,6 +43,7 @@ export function PropertyMap({ items }: { items: Listing[] }) {
               <div className="atlas-pin" key={item.id} data-active={active === item.id}>
                 <svg viewBox="0 0 900 760" aria-hidden="true">
                   <line
+                    pathLength={1}
                     x1={point[0]}
                     y1={point[1]}
                     x2={label[0]}
@@ -77,7 +78,7 @@ export function PropertyMap({ items }: { items: Listing[] }) {
               <span className="atlas-number" aria-hidden="true">
                 {index + 1}
               </span>
-              <img src={item.thumbnail} loading="lazy" alt="" />
+              <img data-property={item.id} src={item.thumbnail} loading="lazy" alt="" />
               <span>
                 <strong>{item.name}</strong>
                 <span>

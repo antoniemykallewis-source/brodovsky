@@ -3,7 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#103c35" />
+    <meta name="theme-color" content="#13213a" />
+    <!-- Opt in before the main stylesheet arrives on a cold navigation. -->
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <link rel="icon" type="image/svg+xml" href="./brand.svg" />
     <title>Brodovsky Commercial Real Estate | Sacramento, CA</title>
     <meta property="og:title" content="Brodovsky Commercial Real Estate | Sacramento, CA" />

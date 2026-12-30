@@ -1,0 +1,380 @@
+.open-tour {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 64px;
+  font-size: 16px;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  color: white;
+  text-shadow: 0 1px 5px #0a142d;
+}
+.print-stack {
+  display: grid;
+  margin-right: 15px;
+}
+.print-stack img {
+  grid-area: 1 / 1;
+  border: 2px solid white;
+  border-radius: 4px;
+  box-shadow: 0 3px 8px #06112859;
+  transition: transform 0.55s var(--ease);
+  transform-origin: center 150%;
+}
+.print-stack img:first-child {
+  transform: rotate(12deg);
+}
+.print-stack img:nth-child(2) {
+  transform: rotate(-13deg);
+}
+.print-stack img:last-child {
+  transform: rotate(-1deg);
+}
+.open-tour:is(:hover, :focus-visible) .print-stack img:first-child {
+  transform: translate(-5%, -10%) rotate(9deg);
+}
+.open-tour:is(:hover, :focus-visible) .print-stack img:nth-child(2) {
+  transform: translate(-68%, -15%) rotate(-22deg);
+}
+.open-tour:is(:hover, :focus-visible) .print-stack img:last-child {
+  transform: translate(-36%, -28%) rotate(-6deg);
+}
+.open-tour > svg {
+  transition: transform 0.36s var(--ease);
+}
+.open-tour:hover > svg {
+  transform: translateX(5px);
+}
+.tour {
+  --shot: min(72vw, 90dvh, 1100px);
+  --gap: clamp(10px, 1.4vw, 28px);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  color: white;
+  background: #101b31;
+  overscroll-behavior: contain;
+}
+.tour::backdrop {
+  background: #101b31;
+}
+.tour-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 2.5vh, 36px);
+  min-height: 100%;
+  padding-block: 12px max(18px, env(safe-area-inset-bottom));
+}
+.tour-head,
+.tour-foot {
+  width: var(--shot);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.tour-head h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  font-weight: 530;
+}
+.tour-head button,
+.tour-scrub > button,
+.tour .bookmark {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff59;
+  color: white;
+  background: transparent;
+  position: static;
+  transition:
+    color 0.18s,
+    background 0.18s;
+}
+.tour-head button:hover,
+.tour-scrub > button:hover,
+.tour .bookmark:hover,
+.tour .bookmark[aria-pressed='true'] {
+  color: var(--ink);
+  background: white;
+}
+.tour-track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  gap: var(--gap);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-inline: calc((100% - var(--shot)) / 2);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tour-track::-webkit-scrollbar {
+  display: none;
+}
+.tour-track a {
+  flex: 0 0 var(--shot);
+  height: clamp(220px, 52dvh, calc(var(--shot) * 0.67));
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  opacity: 0.38;
+  transition:
+    opacity 0.45s,
+    transform 0.65s var(--ease);
+  transform: scale(0.94);
+  touch-action: auto;
+}
+.tour-track a[aria-current='true'] {
+  opacity: 1;
+  transform: none;
+}
+.tour-track a:focus-visible {
+  outline-offset: -4px;
+}
+.tour-track img,
+.tour-prints img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tour-caption h3 {
+  font-size: clamp(24px, 2.5vw, 38px);
+}
+.tour-caption p {
+  font-size: 15px;
+  color: #d9dfeb;
+  margin: 3px 0 8px;
+}
+.tour-caption strong,
+.tour-caption span {
+  display: inline-block;
+  font-size: 16px;
+}
+.tour-caption strong {
+  margin-right: 18px;
+}
+.tour-control,
+.tour-scrub,
+.tour-prints {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.tour-control .primary {
+  background: white;
+  color: var(--ink);
+}
+.tour-control .primary:hover {
+  background: var(--paper);
+}
+.tour-scrub {
+  flex-basis: 100%;
+  min-width: 0;
+  margin-top: clamp(0px, 1.3vh, 14px);
+  gap: 4%;
+  justify-content: space-between;
+}
+.tour-scrub > button {
+  flex-shrink: 0;
+}
+.tour-prints {
+  gap: clamp(6px, 1vw, 12px);
+  min-width: 0;
+}
+.tour-prints button {
+  flex: 1;
+  height: clamp(38px, 4.4vw, 58px);
+  max-width: 86px;
+  min-width: 0;
+  opacity: 0.62;
+  transition: opacity 0.2s;
+}
+.tour-prints button[aria-pressed='true'] {
+  opacity: 1;
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.tour-prints button:hover {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-track {
+    scroll-behavior: smooth;
+  }
+  .tour[open] .tour-track {
+    animation: unfold 0.58s var(--ease) both;
+  }
+  .tour-caption > div {
+    animation: setline 0.36s var(--ease) both;
+  }
+}
+@keyframes unfold {
+  from {
+    clip-path: inset(20% 35%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes setline {
+  from {
+    opacity: 0.35;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 940px), (max-height: 650px) {
+  .tour {
+    --shot: min(82vw, 820px);
+  }
+  .tour-track a {
+    height: clamp(210px, 42dvh, calc(var(--shot) * 0.72));
+  }
+}
+@media (max-width: 760px) {
+  .tour {
+    --shot: 86vw;
+  }
+  .tour-head h2 {
+    font-size: 20px;
+  }
+  .tour-track a {
+    height: min(40dvh, 72vw);
+  }
+  .tour-caption {
+    width: 100%;
+    min-height: 126px;
+  }
+  .tour-caption h3 {
+    font-size: clamp(23px, 6.6vw, 31px);
+  }
+  .tour-caption span,
+  .tour-caption strong,
+  .tour-caption p {
+    font-size: 14px;
+  }
+  .tour-control {
+    width: 100%;
+  }
+  .tour-control .primary {
+    flex: 1;
+  }
+  .tour-scrub {
+    gap: 3%;
+  }
+  .tour-scrub > button {
+    width: 42px;
+    height: 42px;
+  }
+  .tour-prints {
+    gap: 4px;
+  }
+  .tour-prints button {
+    height: 38px;
+  }
+  .tour-prints button[aria-pressed='true'] {
+    outline-offset: 0;
+  }
+}
+@media (max-width: 420px) {
+  .tour-scrub {
+    width: calc(100% + 16px);
+    margin-inline: -8px;
+    flex-basis: calc(100% + 16px);
+  }
+}
+@media (max-height: 560px) {
+  .tour-inner {
+    padding-block: 8px;
+    gap: 10px;
+  }
+  .tour-foot {
+    gap: 10px;
+  }
+  .tour-caption {
+    min-height: 0;
+  }
+  .tour-track a {
+    height: clamp(125px, 34dvh, 200px);
+  }
+  .tour-head button,
+  .tour-scrub > button,
+  .tour .bookmark {
+    width: 40px;
+    height: 40px;
+  }
+  .tour-scrub {
+    margin-top: 0;
+  }
+  .tour-control .primary {
+    min-height: 44px;
+    padding: 9px;
+  }
+  .tour-caption p {
+    margin: 2px 0;
+  }
+  .tour-caption h3 {
+    font-size: 21px;
+  }
+}
+@media (max-height: 560px) and (min-width: 580px) {
+  .tour {
+    --shot: 45vw;
+  }
+  .tour-inner {
+    display: grid;
+    grid-template-columns: 52vw 1fr;
+    grid-template-rows: auto minmax(150px, 57dvh) auto;
+    gap: 10px 1.5vw;
+  }
+  .tour-head {
+    grid-column: 1/-1;
+    width: 93%;
+  }
+  .tour-track {
+    align-self: stretch;
+  }
+  .tour-track a {
+    height: 100%;
+  }
+  .tour-foot {
+    display: contents;
+  }
+  .tour-caption {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    margin: 5px 12px 55px 0;
+  }
+  .tour-caption strong,
+  .tour-caption span,
+  .tour-caption p {
+    font-size: 14px;
+  }
+  .tour-control {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    max-width: 94%;
+  }
+  .tour-scrub {
+    grid-column: 1/-1;
+    margin-inline: auto;
+    width: 93%;
+    max-width: 720px;
+  }
+}
